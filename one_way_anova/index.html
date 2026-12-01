@@ -582,12 +582,12 @@
         <!-- Wow 2 -->
         <div class="card card-wow">
           <div style="font-weight: 800; font-size: 0.85rem; color: var(--accent); margin-bottom: 6px;">【Wow体験 ②】</div>
-          <h3 style="font-size: 1.18rem; font-weight: 800; color: var(--text); margin-bottom: 10px;">🔗 実は同じ検定だった？！ 2群における「$t^2 = F$」の完全一致</h3>
+          <h3 style="font-size: 1.18rem; font-weight: 800; color: var(--text); margin-bottom: 10px;">🔗 2群では同じ検定になる：「$t^2 = F$」の数学的同値性</h3>
           <p style="font-size: 0.92rem; color: #475569; margin-bottom: 12px;">
             第8回のイネ茎葉重減少量データ（<code>kadai2_t_vs_ANOVA.csv</code>：Genotype A vs B）に対して、前回の「独立2群のt検定」と今回の「1元配置分散分析（ANOVA）」の両方を実行してみると…？
           </p>
           <div class="callout callout-wow" style="margin: 0; font-size: 0.88rem;">
-            <strong>驚きの数学的同値性（発展課題5で検証！）：</strong><br>
+            <strong>数学的同値性の確認（発展課題5で検証）：</strong><br>
             ・<strong>等分散仮定</strong>：Studentの $t = -4.7593 \implies \mathbf{t^2 = 22.651}$。なんと <code>aov()</code> の <strong>$F\text{値} = 22.651$</strong> と完全一致し、$p\text{値} = 9.394 \times 10^{-6}$ もピタリと同じ！<br>
             ・<strong>等分散を仮定しない場合</strong>：Welchの $t = -4.9457 \implies \mathbf{t^2 = 24.460}$。こちらも <code>oneway.test()</code> の <strong>$F\text{値} = 24.460$</strong>、$p\text{値} = 9.193 \times 10^{-6}$ と小数点以下まで完全一致！<br>
             $\rightarrow$ <strong>「1元配置分散分析とは、2標本t検定を3群以上へと自然に一般化した姿である」</strong>ことが数理と実感でつながります！
@@ -614,7 +614,7 @@
         <div class="card card-accent">
           <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--primary); margin-bottom: 8px;">2. 多重比較の4大手法（＋発展：FDR）</h3>
           <p style="font-size: 0.88rem; color: #475569;">
-            ・<strong>Tukey-Kramer法</strong>：全ペア総当たり比較の王道。<br>
+            ・<strong>Tukey-Kramer法</strong>：全ペア総当たり比較の標準的な手法。<br>
             ・<strong>Bonferroni法</strong>：$p$値をペア数 $m$ 倍する（保守的・検出力低下）。<br>
             ・<strong>Holm法</strong>：$p$値が小さい順に段階的に補正しBonferroniを改良。<br>
             ・<strong>Dunnett法</strong>：1つの対照群（Control）と他群の「1対多」比較！<br>

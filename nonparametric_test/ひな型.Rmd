@@ -222,7 +222,7 @@ pairwise.wilcox.test(kadai2$Life, kadai2$FatIndex, p.adj = "holm")
 
 ---
 
-# 発展課題4【Wow体験①：ノンパラメトリック検定 vs パラメトリック検定の検出力対決（`kadai2.tsv`）】
+# 発展課題4【発見①：ノンパラメトリック検定 vs パラメトリック検定の検出力比較（`kadai2.tsv`）】
 
 **課題内容**：`kadai2.tsv` について正規性（Shapiro-Wilk検定）と等分散性（Bartlett検定）を確認した上で、1元配置分散分析（`aov`）、Tukey-Kramer多重比較とCLD（Compact Letter Display：アルファベット表記）、および総当たりt検定（Holm補正）を実行し、課題3のノンパラメトリック検定の結果と検出力の違いを比較・考察しなさい。
 

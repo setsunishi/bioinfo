@@ -490,7 +490,7 @@
       <div class="roadmap">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
           <h2 style="font-size: 1.15rem; font-weight: 800; color: var(--primary);">🗺️ 仮説検定ロードマップ（全5回シリーズ完結！）</h2>
-          <span style="font-size: 0.85rem; color: var(--text-muted);">第7回〜第11回で生物実験の統計検定を体系的にコンプリート</span>
+          <span style="font-size: 0.85rem; color: var(--text-muted);">第7回〜第11回で生物実験の基本的な統計検定を体系的に整理</span>
         </div>
         <div class="roadmap-list">
           <a href="../paired_t_test/index.html" class="roadmap-item">
@@ -536,7 +536,7 @@
         　① <strong>課題1（20点）</strong>：年齢別5群の血中ホルモン濃度（<code>kadai1.tsv</code>）のBartlett等分散性検定とKruskal-Wallis検定<br>
         　② <strong>課題2（20点）</strong>：<code>kadai1.tsv</code> の総当たりWilcoxon順位和検定（Holm補正）とWelchのANOVA（<code>oneway.test</code>）の比較<br>
         　③ <strong>課題3（20点）</strong>：肥満度4群と寿命（<code>kadai2.tsv</code>）のKruskal-Wallis検定と総当たりWilcoxon多重比較（Holm補正）<br>
-        　④ <strong>発展課題4（20点）</strong>：同じ <code>kadai2.tsv</code> に対する1-way ANOVA＋Tukey-Kramer法・CLD（Compact Letter Display：アルファベット表記）による「ノンパラ vs パラメトリック検出力対決」<br>
+        　④ <strong>発展課題4（20点）</strong>：同じ <code>kadai2.tsv</code> に対する1-way ANOVA＋Tukey-Kramer法・CLD（Compact Letter Display：アルファベット表記）による「ノンパラ vs パラメトリック検出力の比較」<br>
         　⑤ <strong>発展課題5（20点）</strong>：対応あり3時点（<code>exercise2.tsv</code>）のFriedman検定とHolm補正多重比較の保守性＋全5回シリーズ検定選び総まとめ<br>
         ・<strong>提出方法（スライド・Web共通）</strong>：<a href="kadai11_interactive.html" target="_blank" rel="noopener noreferrer" style="color: #15803d; font-weight: 800;">インタラクティブWeb課題（<code>kadai11_interactive.html</code>）↗</a> に数値と考察を入力し、ページ最下部の<strong>「📥 提出用レポートHTMLを書き出す」</strong>ボタンでダウンロードしたHTMLファイルを提出してください（RStudioの <code>ひな型.Rmd</code> は手元でのRコード一括実行・学習補助用として活用できます）。
       </div>
@@ -588,7 +588,7 @@
         <!-- Wow 1 -->
         <div class="card card-wow">
           <div style="font-weight: 800; font-size: 0.85rem; color: var(--accent); margin-bottom: 6px;">【Wow体験 ①】</div>
-          <h3 style="font-size: 1.18rem; font-weight: 800; color: var(--text); margin-bottom: 10px;">⚖️ 同じデータで結果が変わる？！ ノンパラ vs パラメトリックの検出力対決</h3>
+          <h3 style="font-size: 1.18rem; font-weight: 800; color: var(--text); margin-bottom: 10px;">⚖️ 同じデータでも手法で結果が変わる：ノンパラ vs パラメトリックの検出力比較</h3>
           <p style="font-size: 0.92rem; color: #475569; margin-bottom: 12px;">
             肥満度4群と寿命のデータ（<code>kadai2.tsv</code>）は正規性（全群 $p \ge 0.36$）・等分散性（$p = 0.30$）を満たします。この同じデータに両方の検定をかけてみると…？
           </p>
@@ -603,7 +603,7 @@
         <!-- Wow 2 -->
         <div class="card card-wow">
           <div style="font-weight: 800; font-size: 0.85rem; color: var(--accent); margin-bottom: 6px;">【Wow体験 ②】</div>
-          <h3 style="font-size: 1.18rem; font-weight: 800; color: var(--text); margin-bottom: 10px;">📉 全体検定は1%水準で有意なのに、多重比較は全ペア非有意？！</h3>
+          <h3 style="font-size: 1.18rem; font-weight: 800; color: var(--text); margin-bottom: 10px;">📉 全体検定は1%水準で有意でも、多重比較は全ペア非有意になる場合</h3>
           <p style="font-size: 0.92rem; color: #475569; margin-bottom: 12px;">
             同一被験者5名の血圧グレード推移（<code>exercise2.tsv</code>：投与前→1週後→2週後）は、5名全員が一貫して下がっています。ところが…
           </p>
@@ -718,7 +718,7 @@ kruskal.test(kadai1$SH ~ kadai1$Age)
 pairwise.wilcox.test(kadai1$SH, kadai1$Age, p.adj = "holm")
 oneway.test(SH ~ Age, data = kadai1)</code></div>
 
-        <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--primary); margin-top: 18px; margin-bottom: 6px;">課題3・発展課題4: 肥満度と寿命（<code>kadai2.tsv</code>）のノンパラ vs パラメトリック対決</h3>
+        <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--primary); margin-top: 18px; margin-bottom: 6px;">課題3・発展課題4: 肥満度と寿命（<code>kadai2.tsv</code>）のノンパラ vs パラメトリック比較</h3>
         <div class="code-box"><button class="copy-btn" onclick="copyCode(this)">📋 コピー</button><code>kadai2 &lt;- read.delim("kadai2.tsv", stringsAsFactors = TRUE)
 summary(kadai2)
 

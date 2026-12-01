@@ -642,7 +642,7 @@
           <span class="badge badge-intro">イントロダクション</span>
           <h2 class="slide-title">本日のゴール（What & Why）</h2>
         </div>
-        <span class="slide-subtitle">「3群以上の平均値」を科学的に正しく比較するための武器を手に入れる</span>
+        <span class="slide-subtitle">「3群以上の平均値」を科学的に正しく比較する手法を習得する</span>
       </div>
       <div class="slide-body">
         <div class="takeaway">
@@ -769,7 +769,7 @@ Residuals   65 195556    3009</code></div>
           <div class="card accent">
             <h3>△ もったいない使い方</h3>
             <p><strong>「課題1〜5の答えと考察を全部書いて」</strong><br>
-            AIに丸投げしてしまうと、本日の重要な発見である<strong>「なぜ6群の比較でt検定を15回繰り返すと高い確率で偽陽性が生じるのか？」「なぜ2群データにANOVAをかけると $t$値の2乗が小数点以下までピタリと $F$値に一致するのか？」</strong>という統計学の本質を体感できません。必ず自分のRStudioで数値を確かめましょう！</p>
+            AIに解答作成を任せてしまうと、本日の重要な発見である<strong>「なぜ6群の比較でt検定を15回繰り返すと高い確率で偽陽性が生じるのか？」「なぜ2群データにANOVAをかけると $t$値の2乗が小数点以下までピタリと $F$値に一致するのか？」</strong>という統計学の本質を体感できません。必ず自分のRStudioで数値を確かめましょう！</p>
           </div>
         </div>
       </div>
@@ -807,7 +807,7 @@ t.test(Y ~ X, var.equal = FALSE)</code></div>
         </div>
         <div class="takeaway">
           <span class="takeaway-icon">🤔</span>
-          <span>疑問：「3群（A, B, C）や 6群（A〜F）あるとき、2群ずつの <code>t.test()</code> を総当たりで何回も繰り返せばいいのでは？」 $\rightarrow$ <strong>実はそこに「多重検定の罠（偽陽性の急増）」という大きな落とし穴があります！</strong></span>
+          <span>疑問：「3群（A, B, C）や 6群（A〜F）あるとき、2群ずつの <code>t.test()</code> を総当たりで何回も繰り返せばいいのでは？」 $\rightarrow$ <strong>そこには「多重検定による偽陽性率の上昇」という問題が生じます。</strong></span>
         </div>
       </div>
     </div>
@@ -1206,11 +1206,11 @@ t.test(Y ~ X, var.equal = FALSE)</code></div>
             </ul>
           </div>
           <div class="card primary" style="border-width: 2px;">
-            <h3>Compact Letter Display (CLD: <code>a, b, c</code>) の鉄則</h3>
+            <h3>Compact Letter Display (CLD: <code>a, b, c</code>) の基本ルール</h3>
             <p>群数が増えると15ペアの表を見るのは大変！ そこで箱ひげ図の上に文字（<code>a, b, c</code>）を振ります：</p>
             <ul>
-              <li><strong>鉄則①：共通の文字が1つもない群間 ＝ 有意差あり（$p &lt; 0.05$）！</strong>（例：<code>"a"</code> と <code>"b"</code>、<code>"a"</code> と <code>"bc"</code>）</li>
-              <li><strong>鉄則②：同じ文字を1つでも共有する群間 ＝ 有意差なし！</strong>（例：<code>"a"</code> と <code>"ac"</code> は <code>a</code> を共有するので差なし！）</li>
+              <li><strong>ルール①：共通の文字が1つもない群間 ＝ 有意差あり（$p &lt; 0.05$）</strong>（例：<code>"a"</code> と <code>"b"</code>、<code>"a"</code> と <code>"bc"</code>）</li>
+              <li><strong>ルール②：同じ文字を1つでも共有する群間 ＝ 有意差なし</strong>（例：<code>"a"</code> と <code>"ac"</code> は <code>a</code> を共有するので差なし！）</li>
             </ul>
           </div>
         </div>
@@ -1318,7 +1318,7 @@ stripchart(renshu$BRIX ~ renshu$Fertilizer,
             <ul>
               <li>独立した4群（$n = 16, 14, 16, 16$、計 $N=62$）なので、<strong>1列目に分類因子 <code>Fertilizer</code>、2列目に測定値 <code>BRIX</code> を縦に並べたスタック形式</strong>を使う。</li>
               <li><code>read_xlsx()</code> で読み込むと文字列列が <code>character</code> になるため、<strong>必ず <code>as.factor()</code> で因子に変換する</strong>（これを忘れると後の <code>glht()</code> でエラーになる！）。</li>
-              <li>列名や因子名には日本語やスペースを使わず、半角英数字（ローマ字・英語）を使うのがRの鉄則！</li>
+              <li>列名や因子名には日本語やスペースを使わず、半角英数字（ローマ字・英語）を使うのがRの基本です。</li>
             </ul>
           </div>
         </div>
@@ -1860,7 +1860,7 @@ oneway.test(SW5_35 ~ Genotype, data = dataset, var.equal = FALSE)</code></div>
           <div class="card primary">
             <h3>本日の3大マスターポイント</h3>
             <p>1. <strong>変動の分割と $F = t^2$</strong>：ANOVAは全体のばらつきを「群間分散（シグナル）」と「群内誤差分散（ノイズ）」に分割して検定し、2群のときは独立t検定と数学的に完全一致する。<br>
-            2. <strong>多重比較4手法の使い分け</strong>：通常の3〜6群比較では、総当たりの王道 <strong>Tukey-Kramer法</strong>、段階的補正の <strong>Holm法</strong>、対照群比較の <strong>Dunnett法</strong>（数千〜数万項目の大規模探索では <strong>FDR / BH法</strong>）。<br>
+            2. <strong>多重比較4手法の使い分け</strong>：通常の3〜6群比較では、総当たりの標準手法 <strong>Tukey-Kramer法</strong>、段階的補正の <strong>Holm法</strong>、対照群比較の <strong>Dunnett法</strong>（数千〜数万項目の大規模探索では <strong>FDR / BH法</strong>）。<br>
             3. <strong>Compact Letter Display (CLD)</strong>：共通文字がなければ有意差あり（$p &lt; 0.05$）、同じ文字を共有すれば有意差なし！</p>
           </div>
           <div class="card secondary">

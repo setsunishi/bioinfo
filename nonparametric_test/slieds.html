@@ -648,7 +648,7 @@
       <div class="slide-body">
         <div class="takeaway">
           <span class="takeaway-icon">🎯</span>
-          <span>外れ値があるデータ・歪んだ分布・順序尺度（グレードや評点）でも、正しく科学的に差を検定する武器を手に入れる！</span>
+          <span>外れ値があるデータ・歪んだ分布・順序尺度（グレードや評点）でも、適切に差を検定する手法を習得しましょう。</span>
         </div>
         <div class="grid-2">
           <div class="card primary">
@@ -681,7 +681,7 @@
           <span class="badge badge-intro">全体像</span>
           <h2 class="slide-title">生物統計・仮説検定ロードマップ（全5回完結！）</h2>
         </div>
-        <span class="slide-subtitle">第7回〜第10回のパラメトリック検定に加え、第11回でノンパラメトリック検定をコンプリート！</span>
+        <span class="slide-subtitle">第7回〜第10回のパラメトリック検定に加え、第11回でノンパラメトリック検定までを網羅します</span>
       </div>
       <div class="slide-body">
         <div class="takeaway">
@@ -733,7 +733,7 @@
               <li><strong>課題1（20点）</strong>：<code>kadai1.tsv</code>（年齢別5群）Bartlett検定＆Kruskal-Wallis検定</li>
               <li><strong>課題2（20点）</strong>：<code>kadai1.tsv</code> のWilcoxon(Holm)多重比較＆WelchのANOVA比較</li>
               <li><strong>課題3（20点）</strong>：<code>kadai2.tsv</code>（肥満度4群×寿命）Kruskal-Wallis＆Holm多重比較</li>
-              <li><strong>発展4（20点）</strong>：<code>kadai2.tsv</code> <strong>ノンパラ vs ANOVA+Tukey 検出力対決</strong>【Wow①】</li>
+              <li><strong>発展4（20点）</strong>：<code>kadai2.tsv</code> <strong>ノンパラ vs ANOVA+Tukey 検出力比較</strong>【Wow①】</li>
               <li><strong>発展5（20点）</strong>：<code>exercise2.tsv</code> <strong>Friedman検定＋全5回検定選び総まとめ</strong>【Wow②】</li>
             </ul>
           </div>
@@ -765,7 +765,7 @@
             <ul>
               <li>「このデータに一番 $p$ 値が小さくなる検定を探して教えて」</li>
               <li><strong>なぜNG？</strong>：$p$ 値が小さくなる手法を後から選ぶ行為は<strong>p-hacking（データ漁り）</strong>と呼ばれ、科学研究の重大な不正・再現性低下の原因になります！</li>
-              <li>検定法は「データの尺度・実験デザイン・前提条件（正規性・等分散性）」から<strong>事前に筋道立てて選ぶ</strong>のが鉄則です。</li>
+              <li>検定法は「データの尺度・実験デザイン・前提条件（正規性・等分散性）」から<strong>事前に筋道立てて選ぶ</strong>ことが重要です。</li>
             </ul>
           </div>
         </div>
@@ -867,7 +867,7 @@
               <li><strong>Box-Cox変換</strong>：正規分布に近づく最適なべき乗をデータから探索</li>
             </ul>
             <div style="margin-top: 8px; padding: 8px 10px; background: #fef2f2; border-left: 3px solid #dc2626; border-radius: 4px; font-size: 0.84rem; color: #991b1b;">
-              <strong>⚠️ ノンパラでもヤバい例</strong>：群間で<strong>分散（ばらつき）や分布の形が極端に異なる</strong>と、中央値が同じでも順位検定が「差あり」と反応することがあります。必ず箱ひげ図を確認しよう！
+              <strong>⚠️ ノンパラメトリック検定でも注意が必要な例</strong>：群間で<strong>分散（ばらつき）や分布の形が極端に異なる</strong>と、中央値が同じでも順位検定が「差あり」と反応することがあります。必ず箱ひげ図を確認しよう！
             </div>
           </div>
         </div>
@@ -1010,7 +1010,7 @@ pairwise.wilcox.test(df$Y, df$Time,
           <div class="card secondary">
             <h3>論文でよく見かける専用手法との位置づけ</h3>
             <ul>
-              <li><strong>Steel-Dwass法</strong>：Tukey-Kramer法のノンパラメトリック版（全ペア総当たり比較の王道）。</li>
+              <li><strong>Steel-Dwass法</strong>：Tukey-Kramer法のノンパラメトリック版（全ペア総当たり比較の代表的な手法）。</li>
               <li><strong>Dunn検定（Bonferroni / Holm補正）</strong>：Kruskal-Wallis検定の順位和を直接使う事後比較。</li>
               <li><strong>Steel法</strong>：Dunnett法のノンパラメトリック版（1つの対照区 vs 複数処理区の1対多比較）。</li>
             </ul>
@@ -1341,7 +1341,7 @@ pairwise.wilcox.test(kadai2$Life, kadai2$FatIndex, p.adj = "holm")</code></div>
       <div class="slide-header">
         <div class="slide-title-wrap">
           <span class="badge badge-wow">発展課題 4・Wow①（20点）</span>
-          <h2 class="slide-title">発展課題4：同じ <code>kadai2.tsv</code> で体感する「ノンパラ vs ANOVA」検出力対決！</h2>
+          <h2 class="slide-title">発展課題4：同じ <code>kadai2.tsv</code> で比較する「ノンパラ vs ANOVA」の検出力</h2>
         </div>
         <span class="slide-subtitle">正規性・等分散性を満たすデータに 1-way ANOVA ＋ Tukey-Kramer法を適用すると結果はどう変わるか？</span>
       </div>
@@ -1364,7 +1364,7 @@ pairwise.t.test(kadai2$Life, kadai2$FatIndex, p.adjust.method = "holm")</code></
                 ・<strong>ANOVA</strong>：<strong>$F = 6.785, df=(3,18), p = 0.00296$ (\*\*)</strong></p>
               </div>
               <div class="card accent">
-                <h3>Tukey-Kramer ＆ Holm t検定の衝撃！</h3>
+                <h3>Tukey-Kramer ＆ Holm t検定の結果</h3>
                 <p>・<code>D - B</code>：<strong>$p = 0.00291$ (\*\*)</strong><br>
                 ・<strong><code>C - B</code>：$p = 0.03112$ (\*) $\leftarrow$ 有意に逆転！</strong><br>
                 ・<strong>CLD</strong>：<strong><code>A = "ab", B = "a", C = "b", D = "b"</code></strong><br>
@@ -1422,7 +1422,7 @@ pairwise.t.test(kadai2$Life, kadai2$FatIndex, p.adjust.method = "holm")</code></
         </table>
         <div class="takeaway">
           <span class="takeaway-icon">⚖️</span>
-          <span><strong>結論</strong>：ノンパラメトリック検定は万能薬ではありません。<strong>「正規性・等分散性を満たす計量データには検出力の高いパラメトリック検定を使い、外れ値・非正規・順序尺度には頑健なノンパラメトリック検定を使う」</strong>のが科学の王道です！</span>
+          <span><strong>結論</strong>：ノンパラメトリック検定は万能ではありません。<strong>「正規性・等分散性を満たす計量データには検出力の高いパラメトリック検定を選び、外れ値・非正規・順序尺度には頑健なノンパラメトリック検定を選ぶ」</strong>という使い分けが基本です。</span>
         </div>
       </div>
     </div>
@@ -1529,7 +1529,7 @@ pairwise.wilcox.test(StackedData$Grade, StackedData$Time,
     <div class="slide">
       <div class="slide-header">
         <div class="slide-title-wrap">
-          <span class="badge badge-theory">全5回・完全保存版</span>
+          <span class="badge badge-theory">全5回・総整理</span>
           <h2 class="slide-title">全5回シリーズ「統計学的仮説検定」完全選択マップ</h2>
         </div>
         <span class="slide-subtitle">卒業研究・実験レポートでデータに出会ったら、この1枚で最適な検定法とR関数を選ぼう！</span>
@@ -1645,9 +1645,9 @@ pairwise.wilcox.test(StackedData$Grade, StackedData$Time,
       <div class="slide-header">
         <div class="slide-title-wrap">
           <span class="badge badge-intro">全5回シリーズ完結</span>
-          <h2 class="slide-title">全5回のまとめ：卒業研究・論文執筆に向けた4大心得</h2>
+          <h2 class="slide-title">全5回のまとめ：卒業研究・論文執筆に向けた4つのポイント</h2>
         </div>
-        <span class="slide-subtitle">統計検定は「$p &lt; 0.05$ を出す呪文」ではなく、「データから真実を読み解く科学の言語」</span>
+        <span class="slide-subtitle">統計検定は「$p &lt; 0.05$ を出すための手続き」ではなく、「データから根拠を読み解く科学の道具」</span>
       </div>
       <div class="slide-body">
         <div class="grid-2">
@@ -1664,7 +1664,7 @@ pairwise.wilcox.test(StackedData$Grade, StackedData$Time,
             <p>有意差が出たか（$p &lt; 0.05$）だけでなく、平均値や中央値が実際にどれくらい違うのか（生物学的・農学的意義）を常にセットで考察しよう。</p>
           </div>
           <div class="card">
-            <h3>4. 全5回ポータルを「一生使える手引き」に</h3>
+            <h3>4. 全5回ポータルを今後の参考資料に</h3>
             <p>第7回〜第11回のWebポータル・チートシート・<code>ひな型.Rmd</code> は、今後の学生実験や卒業研究でもそのまま使えるリファレンスとして活用してください！ お疲れさまでした！🎉</p>
           </div>
         </div>

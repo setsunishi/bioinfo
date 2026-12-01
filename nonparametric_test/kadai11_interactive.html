@@ -496,7 +496,7 @@ pairwise.wilcox.test(kadai2$Life, kadai2$FatIndex, p.adj = "holm")</code></div>
     <!-- Task 4 (Wow 1) -->
     <div class="card card-wow">
       <div class="card-header">
-        <h2 class="card-title">発展課題4【Wow①：ノンパラ vs パラメトリックの検出力対決（<code>kadai2.tsv</code>）】</h2>
+        <h2 class="card-title">発展課題4【発見①：ノンパラ vs パラメトリックの検出力比較（<code>kadai2.tsv</code>）】</h2>
         <span class="badge badge-wow">Wow体験①（20点）</span>
       </div>
       <p style="font-size: 0.92rem; color: #475569;">
@@ -748,7 +748,7 @@ pairwise.wilcox.test(StackedData$Grade, StackedData$Time,
       const ok = near(chi2, 10, 0.05) && near(fp, 0.006738, 0.0005) && near(hp, 0.11, 0.01) && choice === 'wilcox_and_friedman';
       if (ok) {
         scores.q5 = 20;
-        showFeedback(fb, true, '🎉 正解です！(+20点) Friedman検定は χ²=10, df=2, p=0.006738 で明確に有意なのに、小標本(n=5)のHolm補正多重比較では全ペア p=0.11 で非有意になる現象を確認でき、検定選びもパーフェクトです！');
+        showFeedback(fb, true, '🎉 正解です！(+20点) Friedman検定は χ²=10, df=2, p=0.006738 で明確に有意なのに、小標本(n=5)のHolm補正多重比較では全ペア p=0.11 で非有意になる現象を確認でき、検定選びも正しく回答できました！');
       } else {
         scores.q5 = 0;
         showFeedback(fb, false, '❌ 誤りがあります。friedman.test(as.matrix(exercise2)) は chi-squared=10, p=0.006738、Holm補正 pairwise.wilcox.test は全ペア p=0.11、検定選びは「① Wilcoxonの順位和検定 / ② Friedman検定」が正解です。');

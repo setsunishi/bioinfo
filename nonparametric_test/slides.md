@@ -16,10 +16,10 @@ output: powerpoint_presentation
   - 対応なし2群：**Wilcoxonの順位和検定（＝Mann-WhitneyのU検定）**（`wilcox.test`）
   - 対応あり3群以上：**Friedman検定**（`friedman.test`）
   - 対応なし3群以上：**Kruskal-Wallis検定**（`kruskal.test`）＋ Holm補正多重比較（`pairwise.wilcox.test`）
-- **3. 2つの「発見（Wow!）」体験で実データの落とし穴を掴む**
+- **3. 2つの検証を通じて実データでの注意点を掴む**
   - 【発見①】同じデータ（`kadai2.tsv`）で体感する **ノンパラ vs パラメトリック（ANOVA）の検出力の差**（発展課題4）
   - 【発見②】全体検定（Friedman）は有意なのに、小標本の多重比較では全ペア非有意になる現象（発展課題5）
-- **4. 全5回（第7回〜第11回）の「統計検定選び完全マップ」を自分の武器にする**
+- **4. 全5回（第7回〜第11回）の「統計検定の選択マップ」を実践で活用できるようにする**
 
 # 生物統計・仮説検定ロードマップ（全5回完結！）
 
@@ -61,7 +61,7 @@ output: powerpoint_presentation
   - **課題1（20点）**：年齢別5群のホルモン濃度（`kadai1.tsv`）のBartlett検定＆Kruskal-Wallis検定
   - **課題2（20点）**：`kadai1.tsv` の総当たりWilcoxon（Holm補正）とWelchのANOVA比較
   - **課題3（20点）**：肥満度4群と寿命（`kadai2.tsv`）のKruskal-Wallis検定＆Holm多重比較
-  - **発展4（20点）**：`kadai2.tsv` での **ノンパラ vs パラメトリック（ANOVA+Tukey）検出力対決**【Wow①】
+  - **発展4（20点）**：`kadai2.tsv` での **ノンパラ vs パラメトリック（ANOVA+Tukey）検出力比較**【Wow①】
   - **発展5（20点）**：`exercise2.tsv` の **Friedman検定と多重比較の保守性**＋全5回検定選び総まとめ【Wow②】
 :::
 :::
@@ -357,7 +357,7 @@ pairwise.wilcox.test(exercise3$Grade, exercise3$Yaku,
 - **課題1（20点）**：`kadai1.tsv`（年齢別5群の血中ホルモン濃度 `SH`, $N=32$）のBartlett等分散性検定とKruskal-Wallis検定
 - **課題2（20点）**：`kadai1.tsv` の総当たりWilcoxon（Holm補正）とWelchのANOVA（`oneway.test`）の結論比較
 - **課題3（20点）**：`kadai2.tsv`（肥満度4群と寿命 `Life`, $N=22$）のKruskal-Wallis検定と総当たりWilcoxon（Holm補正）
-- **発展課題4【Wow①】（20点）**：`kadai2.tsv` の前提確認と 1-way ANOVA＋Tukey-Kramer法・CLD（ノンパラとの検出力対決！）
+- **発展課題4【Wow①】（20点）**：`kadai2.tsv` の前提確認と 1-way ANOVA＋Tukey-Kramer法・CLD（ノンパラとの検出力比較）
 - **発展課題5【Wow②】（20点）**：`exercise2.tsv` のFriedman検定＆Holm補正多重比較の考察＋全5回シリーズ検定選び総まとめ
 
 # 【提出課題 1 & 2】年齢別5群の血中ホルモン濃度（`kadai1.tsv`）
@@ -425,7 +425,7 @@ pairwise.wilcox.test(kadai2$Life, kadai2$FatIndex,
 :::
 :::
 
-# 【発展課題 4・Wow①】ノンパラ vs パラメトリックの検出力対決（`kadai2.tsv`）
+# 【発展課題 4・発見①】ノンパラ vs パラメトリックの検出力比較（`kadai2.tsv`）
 
 ### 同じ `kadai2.tsv` に 1-way ANOVA ＋ Tukey-Kramer法を適用すると何が起きるか？
 
@@ -525,7 +525,7 @@ pairwise.t.test(kadai2$Life, kadai2$FatIndex,
 
 # 全5回シリーズのまとめ：卒業研究・論文執筆に向けて
 
-### 統計検定は「$p < 0.05$ を出すための呪文」ではなく、「データから真実を読み解く科学の言語」
+### 統計検定は「$p < 0.05$ を出すための手続き」ではなく、「データから根拠を読み解く科学の道具」
 
 - **1. 必ず最初にグラフ（箱ひげ図＋ドットプロット／交互作用プロット）で生データを見る！**
 - **2. 実験デザイン（対応の有無・群の数・要因の数）と前提条件（正規性・等分散性）を確認してから検定を選ぶ！**

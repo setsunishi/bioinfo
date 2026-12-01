@@ -772,7 +772,7 @@ Residuals       16  22.80    1.43</code></div>
           <div class="card accent">
             <h3>△ もったいない使い方</h3>
             <p><strong>「課題1〜5の答えと考察を全部書いて」</strong><br>
-            AIに丸投げしてしまうと、本日のハイライトである<strong>「なぜ主効果が両方とも非有意（$p>0.05$）なのに交互作用だけが有意になるのか（発展4）」「なぜ同じ15人のパネリストの個人差を分離すると残差分散が半減して有意差が見えるようになるのか（発展5）」</strong>という統計学の醍醐味を体感できません。必ず自分のRStudioで実行して確かめましょう！</p>
+            AIに解答作成を任せてしまうと、本日のハイライトである<strong>「なぜ主効果が両方とも非有意（$p>0.05$）なのに交互作用だけが有意になるのか（発展4）」「なぜ同じ15人のパネリストの個人差を分離すると残差分散が半減して有意差が見えるようになるのか（発展5）」</strong>という統計学の醍醐味を体感できません。必ず自分のRStudioで実行して確かめましょう！</p>
           </div>
         </div>
       </div>
@@ -808,7 +808,7 @@ Residuals       16  22.80    1.43</code></div>
         </div>
         <div class="takeaway">
           <span class="takeaway-icon">💡</span>
-          <span>1要因ずつ別々に実験（1元配置ANOVA×2回）してしまうと、この<strong>「要因Aと要因Bの組み合わせによって生じる交互作用」を永久に見落としてしまいます！</strong></span>
+          <span>1要因ずつ別々に実験（1元配置ANOVA×2回）してしまうと、この<strong>「要因Aと要因Bの組み合わせによって生じる交互作用」を検出することができません。</strong></span>
         </div>
       </div>
     </div>
@@ -883,7 +883,7 @@ Residuals       16  22.80    1.43</code></div>
             </div>
             <ul style="font-size: 0.81rem;">
               <li><strong>課題1（土壌×肥料）</strong>：<code>SoilA×N100</code>(14.57)に対し、<code>SoilB</code>(+1.77)・<code>N400</code>(+3.93)の和の予測は <strong>20.27 kg</strong>。実測 <code>SoilB×N400</code> は <strong>24.67 kg</strong> $\implies$ <strong>$\gamma = +4.40\text{ kg}$</strong>（相乗効果！）</li>
-              <li><strong>発展4（チキン 味×衣）</strong>：<code>普通×普通</code>(74.33)に対し、<code>辛口</code>(&minus;1.67)・<code>クリスピー</code>(&minus;3.33)の和の予測は <strong>69.33点</strong>。実測 <code>辛口×クリスピー</code> は <strong>79.67点</strong> $\implies$ <strong>$\gamma = +10.33\text{点}$</strong> の大逆転！</li>
+              <li><strong>発展4（チキン 味×衣）</strong>：<code>普通×普通</code>(74.33)に対し、<code>辛口</code>(&minus;1.67)・<code>クリスピー</code>(&minus;3.33)の和の予測は <strong>69.33点</strong>。実測 <code>辛口×クリスピー</code> は <strong>79.67点</strong> $\implies$ <strong>$\gamma = +10.33\text{点}$</strong> の上振れ（クロスオーバー交互作用）</li>
             </ul>
           </div>
         </div>
@@ -899,7 +899,7 @@ Residuals       16  22.80    1.43</code></div>
       <div class="slide-header">
         <div class="slide-title-wrap">
           <span class="badge badge-theory">理論の核心 ③</span>
-          <h2 class="slide-title">視覚で一発理解！ 交互作用プロット（折れ線グラフ）の3パターン</h2>
+          <h2 class="slide-title">視覚的に確認する：交互作用プロット（折れ線グラフ）の3パターン</h2>
         </div>
         <span class="slide-subtitle">「折れ線が平行なら交互作用なし」「非平行（扇状）や交差（X字）なら交互作用あり！」</span>
       </div>
@@ -936,7 +936,7 @@ Residuals       16  22.80    1.43</code></div>
                 <!-- Line Soil B (steep rise) -->
                 <polyline points="45,88 95,72 145,48 190,18" fill="none" stroke="#dc2626" stroke-width="2.5"/>
                 <circle cx="45" cy="88" r="4" fill="#dc2626"/><circle cx="95" cy="72" r="4" fill="#dc2626"/><circle cx="145" cy="48" r="4" fill="#dc2626"/><circle cx="190" cy="18" r="4" fill="#dc2626"/>
-                <text x="165" y="16" font-size="10" font-weight="bold" fill="#dc2626">SoilB (急伸!)</text>
+                <text x="165" y="16" font-size="10" font-weight="bold" fill="#dc2626">SoilB (伸びが大きい)</text>
                 <!-- Line Soil A (gentle rise) -->
                 <polyline points="45,95 95,86 145,76 190,68" fill="none" stroke="#2563eb" stroke-width="2.5"/>
                 <circle cx="45" cy="95" r="4" fill="#2563eb"/><circle cx="95" cy="86" r="4" fill="#2563eb"/><circle cx="145" cy="76" r="4" fill="#2563eb"/><circle cx="190" cy="68" r="4" fill="#2563eb"/>
@@ -1018,7 +1018,7 @@ Residuals       16  22.80    1.43</code></div>
         </table>
         <div class="takeaway">
           <span class="takeaway-icon">📌</span>
-          <span>Rのチルダ記法の鉄則：<strong>交互作用まで検定したいときは <code>Y ~ A * B</code></strong>、繰り返しがない場合や個人差（ブロック要因）を分離したいときは <strong><code>Y ~ A + B</code></strong> を使います！</span>
+          <span>Rのチルダ記法の基本ルール：<strong>交互作用まで検定したいときは <code>Y ~ A * B</code></strong>、繰り返しがない場合や個人差（ブロック要因）を分離したいときは <strong><code>Y ~ A + B</code></strong> を使います！</span>
         </div>
       </div>
     </div>
@@ -1148,7 +1148,7 @@ Residuals       16  22.80    1.43</code></div>
             <ul>
               <li>同じ15人のパネリスト（<code>Panel</code>）が4種類のチキン（<code>AjiKoromo</code>）を採点したとき、人によって「甘め・辛め」の個人差がある。</li>
               <li>1元配置 <code>aov(Score ~ AjiKoromo)</code> では個人差がすべて残差 $S_R$ に混ざり、分母 $V_R$ が膨らんで検出力が落ちる。</li>
-              <li><strong><code>aov(Score ~ AjiKoromo + Panel)</code></strong> とすると、<strong>残差からパネリストの個人差 $S_{\text{Panel}}$ を引き算できるため、誤差分散が劇的に小さくなり本物の差が検出できる！</strong>（発展課題5）</li>
+              <li><strong><code>aov(Score ~ AjiKoromo + Panel)</code></strong> とすると、<strong>残差からパネリストの個人差 $S_{\text{Panel}}$ を引き算できるため、誤差分散が大きく減少し、条件間の差を検出しやすくなります</strong>（発展課題5）</li>
             </ul>
           </div>
         </div>
@@ -1835,7 +1835,7 @@ Residuals    24   76.0    3.17
       <div class="slide-header">
         <div class="slide-title-wrap">
           <span class="badge badge-practice">発展課題 4・発見体験 ①（20点）</span>
-          <h2 class="slide-title">発展課題4：主効果が消える？！ クロスオーバー交互作用（<code>kadai3.tsv</code>）</h2>
+          <h2 class="slide-title">発展課題4：主効果が打ち消し合うクロスオーバー交互作用（<code>kadai3.tsv</code>）</h2>
         </div>
         <span class="slide-subtitle">フライドチキン4試作品（味×衣）を独立な60人が試食！ なぜ主効果が非有意で交互作用だけが有意なのか？</span>
       </div>
@@ -1919,7 +1919,7 @@ Residuals   42 1334.2   31.77
                 <h3>発展4（対応なし）と発展5（対応あり）の比較</h3>
                 <ul>
                   <li>パネリスト15人の採点傾向の個人差（$S_{\text{Panel}} = 2035.8, p = 6.15 \times 10^{-5}$）を残差 $3370.0$ から引き算したことで、残差平方和が $1334.2$ に減り、<strong>誤差分散 $V_R$ が $60.18 \to \mathbf{31.77}$ へと約半分に減少！</strong></li>
-                  <li>その結果、<code>AjiKoromo</code> の $F$値が $3.515 \to \mathbf{6.659}$（$p = 0.000884$ \*\*\*）へ跳ね上がり、発展4では $p = 0.0759$ で非有意だった <strong><code>辛口普通の衣 - 辛口クリスピー</code> が $p = 0.00785$ (\*\*) で有意（CLD: <code>"ab"</code> $\to$ <code>"a"</code>）</strong>になった！</li>
+                  <li>その結果、<code>AjiKoromo</code> の $F$値が $3.515 \to \mathbf{6.659}$（$p = 0.000884$ \*\*\*）へ大きく上昇し、発展4では $p = 0.0759$ で非有意だった <strong><code>辛口普通の衣 - 辛口クリスピー</code> が $p = 0.00785$ (\*\*) で有意（CLD: <code>"ab"</code> $\to$ <code>"a"</code>）</strong>になった！</li>
                 </ul>
               </div>
             </div>

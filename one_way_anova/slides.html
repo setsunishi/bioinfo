@@ -819,7 +819,7 @@ t.test(Y ~ X, var.equal = FALSE)</code></div>
           <span class="badge badge-theory">理論最重要</span>
           <h2 class="slide-title">多群の比較に「単純なt検定の繰り返し」を使えない理由</h2>
         </div>
-        <span class="slide-subtitle">検定を繰り返すたびに「少なくとも1回は誤って有意になる確率（FWER）」が膨れ上がる！</span>
+        <span class="slide-subtitle">検定を繰り返すたびに「少なくとも1回は誤って有意になる確率（FWER：Family-Wise Error Rate）」が膨れ上がる！</span>
       </div>
       <div class="slide-body">
         <div class="grid-2">
@@ -828,7 +828,7 @@ t.test(Y ~ X, var.equal = FALSE)</code></div>
             <p>・総当たりペアは <strong>A vs B、B vs C、A vs C の3通り</strong>。<br>
             ・もし<strong>本当は3群すべて母平均が同じ（差がゼロ）</strong>だとしても、1回の検定（有意水準 $\alpha = 0.05$）で「正しく差がない」と判定される確率は $0.95$（95%）。<br>
             ・各検定が独立と仮定すると、3回とも間違えない確率は $(0.95)^3 \approx 0.857$（85.7%）。<br>
-            ・すると、<strong>少なくとも1ペアで誤って「有意差あり！」と偽陽性が出る確率（FWER）</strong>は：</p>
+            ・すると、<strong>少なくとも1ペアで誤って「有意差あり！」と偽陽性が出る確率（FWER：Family-Wise Error Rate、家族単位の過誤率）</strong>は：</p>
             <div class="formula-box" style="background: #ffffff; margin-top: 4px;">
               $$1 - (1 - 0.05)^3 = 1 - 0.95^3 \approx \mathbf{14.3\%}$$
             </div>
@@ -1266,14 +1266,14 @@ t.test(Y ~ X, var.equal = FALSE)</code></div>
       <div class="slide-body">
         <div class="grid-2">
           <div class="card primary">
-            <h3>Step 0-1：データDLと作業ディレクトリの設定</h3>
+            <h3>Step 0-1：ZIP一括DL・展開とRStudio起動</h3>
             <ol>
-              <li>第9回ページのダウンロード欄から以下のファイルをパソコンの同じフォルダに保存する：<br>
-              ・練習用：<code>トマト糖度スタック形式.xlsx</code><br>
-              ・提出課題用：<strong><code>niwatori.csv</code></strong>、<strong><code>kadai2_t_vs_ANOVA.csv</code></strong></li>
-              <li>RStudioの上部メニューから<br>
-              <strong><code>Session</code> $\rightarrow$ <code>Set Working Directory</code> $\rightarrow$ <code>Choose Directory...</code></strong><br>
-              を選び、ファイルを保存したフォルダを選択する。</li>
+              <li>第9回ページのダウンロード欄から <strong><code>lecture9_data.zip</code></strong>（1ファイル）をダウンロードして<strong>展開（解凍）</strong>する：<br>
+              ・練習用：<code>トマト糖度スタック形式.xlsx</code>、<code>トマト糖度.xlsx</code><br>
+              ・提出課題用：<strong><code>niwatori.csv</code></strong>、<strong><code>kadai2_t_vs_ANOVA.csv</code></strong><br>
+              ・補助ファイル：<code>ひな型.Rmd</code>、<strong><code>lecture9.Rproj</code></strong></li>
+              <li>展開したフォルダ内の <strong><code>lecture9.Rproj</code></strong> をダブルクリックしてRStudioを開く（作業ディレクトリが自動設定されます！）。<br>
+              <span style="font-size: 0.85rem; color: #475569;">※ 手動設定する場合は <code>Session</code> $\rightarrow$ <code>Set Working Directory</code> $\rightarrow$ <code>Choose Directory...</code> で展開先フォルダを選択。</span></li>
             </ol>
           </div>
           <div class="card secondary">
@@ -1285,7 +1285,7 @@ t.test(Y ~ X, var.equal = FALSE)</code></div>
         </div>
         <div class="takeaway">
           <span class="takeaway-icon">💡</span>
-          <span>もし <code>cannot open file 'niwatori.csv'</code> というエラーが出たら、Step 0-1 の作業ディレクトリ設定がずれているサインです！</span>
+          <span>WindowsはZIPを右クリック→「すべて展開」せずに開くと <code>cannot open file 'niwatori.csv'</code> エラーになります。必ず展開してから <code>lecture9.Rproj</code> を開きましょう！</span>
         </div>
       </div>
     </div>

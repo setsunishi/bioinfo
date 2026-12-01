@@ -109,7 +109,7 @@ output: powerpoint_presentation
 
 # 【理論】なぜ3群以上に「t検定の繰り返し」を使ってはいけないのか？
 
-### 比較ペア数 $m = \binom{a}{2}$ が増えると、「少なくとも1回間違う確率（FWER）」が急増する！
+### 比較ペア数 $m = \binom{a}{2}$ が増えると、「少なくとも1回間違う確率（FWER：Family-Wise Error Rate）」が急増する！
 
 ::: columns
 ::: {.column width="50%"}
@@ -119,7 +119,7 @@ output: powerpoint_presentation
 - 1回の検定で正しく「差がない」と判定できる確率は $1 - 0.05 = 0.95$（95%）。
 - 各検定が独立と仮定すると、3回すべてで間違えない確率は：
   $$(0.95)^3 = 0.857375 \approx 85.7\%$$
-- つまり、**少なくとも1つのペアで誤って「有意差あり（偽陽性）」と判定してしまう確率（家族単位の過誤率 FWER）**は：
+- つまり、**少なくとも1つのペアで誤って「有意差あり（偽陽性）」と判定してしまう確率（FWER：Family-Wise Error Rate、家族単位の過誤率）**は：
   $$1 - (0.95)^3 = 0.142625 \approx \mathbf{14.3\%}$$
   （本来5%以下に抑えるはずの危険率が**約3倍近く**に膨らんでしまう！ ※共通群を含むため完全な独立ではないが、同様に大きく上昇する）
 :::
@@ -331,11 +331,11 @@ plot(cld(tukey_result))
 
 ::: columns
 ::: {.column width="50%"}
-### Step 0-1：データの保存と作業ディレクトリ設定
-1. 第9回Webページのダウンロード欄から以下のファイルを同じフォルダ（例：`lecture9` フォルダ）に保存する：
-   - 練習用：`トマト糖度スタック形式.xlsx`
-   - 課題用：**`niwatori.csv`**、**`kadai2_t_vs_ANOVA.csv`**
-2. RStudio上部メニューの **`Session` $\rightarrow$ `Set Working Directory` $\rightarrow$ `Choose Directory...`** をクリックし、ファイルを保存したフォルダを選択する。
+### Step 0-1：ZIP一括DL・展開とRStudio起動
+1. 第9回Webページのダウンロード欄から **`lecture9_data.zip`**（1ファイルのみ）をダウンロードして**展開（解凍）**する：
+   - 同梱内容：練習用（`トマト糖度スタック形式.xlsx`・`トマト糖度.xlsx`）、課題用（**`niwatori.csv`**・**`kadai2_t_vs_ANOVA.csv`**）、`ひな型.Rmd`、**`lecture9.Rproj`**
+2. 展開したフォルダ内の **`lecture9.Rproj`** をダブルクリックしてRStudioを開く（作業ディレクトリが自動設定されます！）。
+   - ※ 手動で設定する場合は **`Session` $\rightarrow$ `Set Working Directory` $\rightarrow$ `Choose Directory...`** で展開先フォルダを選択。
 :::
 ::: {.column width="50%"}
 ### Step 0-2：必須パッケージのインストール（初回のみ）
@@ -344,6 +344,7 @@ plot(cld(tukey_result))
 install.packages(c("multcomp", "nortest", "readxl"))
 ```
 - ※ 一度インストールすれば、次回からは `library(multcomp)` だけで呼び出せます！
+- 💡 WindowsでZIPを展開せず中を開くと `cannot open file` エラーになります。必ず「すべて展開」してから `lecture9.Rproj` を開きましょう！
 :::
 :::
 

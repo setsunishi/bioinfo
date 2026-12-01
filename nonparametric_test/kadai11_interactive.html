@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第11回 インタラクティブ演習ワークブック：ノンパラメトリック検定</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}], ignoredClasses: ['code-box', 'copy-btn']});"></script>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #2563eb;
+      --secondary: #0d9488;
+      --accent: #d97706;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+      --code-bg: #1e293b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', 'BIZ UDGothic', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding-bottom: 100px;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #0f766e 100%);
+      color: white;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+    }
+
+    header h1 { font-size: 1.65rem; font-weight: 800; margin-bottom: 6px; }
+    header p { font-size: 0.95rem; color: #e2e8f0; }
+
+    /* Sticky Student Info & Score Bar */
+    .sticky-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 2px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .user-inputs {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .user-inputs input {
+      padding: 7px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+
+    .user-inputs input:focus {
+      outline: none;
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .score-badge {
+      background: #eff6ff;
+      border: 2px solid #93c5fd;
+      color: var(--primary);
+      padding: 6px 16px;
+      border-radius: 9999px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 28px auto;
+      padding: 0 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Task Cards */
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 24px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+
+    .card-wow {
+      border-top: 4px solid var(--accent);
+      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 90px);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #f1f5f9;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .card-title { font-size: 1.18rem; font-weight: 800; color: var(--primary); }
+
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 9999px;
+    }
+
+    .badge-primary { background: #e0f2fe; color: #0369a1; }
+    .badge-wow { background: #fef3c7; color: #b45309; }
+    .badge-secondary { background: #ccfbf1; color: #0f766e; }
+
+    /* Code Box */
+    .code-box {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      position: relative;
+      margin: 12px 0 16px 0;
+      overflow-x: auto;
+    }
+
+    .code-box code {
+      font-family: inherit;
+      white-space: pre;
+      display: block;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #cbd5e1;
+      border: none;
+      border-radius: 4px;
+      padding: 3px 9px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.3); color: white; }
+
+    /* Form Controls */
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .form-label { font-size: 0.88rem; font-weight: 700; color: #334155; }
+
+    .input-field {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.94rem;
+      font-family: inherit;
+      background: white;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    textarea.input-field { min-height: 88px; resize: vertical; line-height: 1.6; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 18px;
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .btn-check { background: var(--primary); color: white; }
+    .btn-check:hover { background: var(--primary-light); transform: translateY(-1px); }
+
+    .btn-submit {
+      background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+      color: white;
+      padding: 14px 28px;
+      font-size: 1.05rem;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.28);
+      width: 100%;
+    }
+    .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(13, 148, 136, 0.36); }
+
+    /* Feedback */
+    .feedback-box {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .feedback-success { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .feedback-error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+    /* Callout */
+    .callout {
+      background: #eff6ff;
+      border-left: 4px solid #3b82f6;
+      padding: 14px 16px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.9rem;
+      margin: 12px 0;
+    }
+
+    .callout-wow { background: #fffbeb; border-left-color: #f59e0b; }
+
+    /* Progress Bar */
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 180px;
+    }
+    .progress-track {
+      flex: 1;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 9999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #0d9488);
+      transition: width 0.3s ease;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>📝 第11回 インタラクティブ演習ワークブック</h1>
+    <p>統計学的仮説検定 ⑤（最終回）：ノンパラメトリック検定（Wilcoxon・Kruskal-Wallis・Friedman）</p>
+  </header>
+
+  <!-- Sticky Bar -->
+  <div class="sticky-bar">
+    <div class="user-inputs">
+      <input type="text" id="student-id" placeholder="学籍番号（例: 09260001）" oninput="updateProgress()">
+      <input type="text" id="student-name" placeholder="氏名（例: 名大 太郎）" oninput="updateProgress()">
+    </div>
+    <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+      <div class="progress-wrap">
+        <span style="font-size: 0.82rem; font-weight: 700; color: #475569;">進捗: <span id="progress-percent">0%</span></span>
+        <div class="progress-track"><div class="progress-fill" id="progress-bar-fill"></div></div>
+      </div>
+      <div class="score-badge">
+        🏆 客観点: <span id="total-score">0</span> / 100 点
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- Overview -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">📖 本日の提出課題の範囲・提出方法とデータセット</h2>
+        <span class="badge badge-primary">必読ガイド</span>
+      </div>
+      <p style="font-size: 0.94rem; margin-bottom: 12px;">
+        全5回シリーズの最終回となる本日は、等分散性を満たさない年齢別ホルモン濃度データ（<strong><code>kadai1.tsv</code></strong>）、肥満度カテゴリー別寿命データ（<strong><code>kadai2.tsv</code></strong>）、および対応あり3時点の血圧グレードデータ（<strong><code>exercise2.tsv</code></strong>）を用いて、<strong>ノンパラメトリック検定の実行・パラメトリック検定との検出力比較・全5回の検定選びの総まとめ</strong>を行います。
+      </p>
+      <div class="callout">
+        <strong>📥 演習データセット一括ダウンロード（推奨）：</strong><br>
+        <div style="margin: 8px 0 10px 0;">
+          <a href="lecture11_data.zip" download style="display: inline-flex; align-items: center; gap: 6px; background: #1e3a8a; color: #ffffff; padding: 8px 16px; border-radius: 7px; font-weight: 700; text-decoration: none; font-size: 0.9rem;">📦 lecture11_data.zip を一括ダウンロード（約8KB）</a>
+          <span style="display: block; font-size: 0.82rem; color: #475569; margin-top: 5px;">
+            ※ 展開（解凍）後、中の <code>lecture11.Rproj</code> をダブルクリックしてRStudioを開くと作業ディレクトリが自動設定されます（課題用TSV 2点＋練習用TSV 3点＋<code>ひな型.Rmd</code>＋<code>lecture11.Rproj</code> 同梱）。
+          </span>
+        </div>
+        <span style="font-size: 0.84rem; color: #475569;">
+          個別DL（予備）：<a href="kadai/kadai1.tsv" download style="color: #1e40af; font-weight: 700;"><code>kadai1.tsv</code></a>（課題1・2） / <a href="kadai/kadai2.tsv" download style="color: #1e40af; font-weight: 700;"><code>kadai2.tsv</code></a>（課題3・発展4） / <a href="kadai/exercise2.tsv" download style="color: #1e40af; font-weight: 700;"><code>exercise2.tsv</code></a>（発展5）
+        </span><br>
+        ・<strong>提出方法</strong>：以下の<strong>課題1〜3・発展課題4〜5（各20点×5＝100点満点）および総合考察</strong>を入力し、最下部の<strong>「📥 提出用レポートHTMLを書き出す」</strong>ボタンでダウンロードされたHTMLファイルを提出してください。
+      </div>
+    </div>
+
+    <!-- Task 1 -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">課題1：年齢別5群の血中ホルモン濃度（<code>kadai1.tsv</code>）— 等分散性確認と Kruskal-Wallis 検定</h2>
+        <span class="badge badge-primary">基本検定（20点）</span>
+      </div>
+      <p style="font-size: 0.92rem; color: var(--text-muted);">
+        健常成人32名の年齢層別血中ホルモン濃度（<code>SH</code>）データ（<code>kadai1.tsv</code>：TSV＝Tab-Separated Values、タブ区切りテキスト）を読み込み、Bartlett検定で等分散性を確認した上で、ノンパラメトリックの <strong>Kruskal-Wallis検定</strong>（<code>kruskal.test</code>）を実行してください。
+      </p>
+      <div class="code-box"><button class="copy-btn" onclick="copyCode(this)">📋 コピー</button><code>kadai1 &lt;- read.delim("kadai1.tsv", stringsAsFactors = TRUE)
+summary(kadai1)
+
+# 各群の分散とBartlett等分散性検定
+tapply(kadai1$SH, kadai1$Age, var)
+bartlett.test(SH ~ Age, data = kadai1)
+
+# Kruskal-Wallis検定（対応なし3群以上のノンパラメトリック検定）
+kruskal.test(kadai1$SH ~ kadai1$Age)</code></div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Bartlett検定の <code>K-squared</code> ($K^2$値):</label>
+          <input type="number" step="0.01" id="q1-k2" class="input-field" placeholder="例: 14.44">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Kruskal-Wallis検定の <code>chi-squared</code> ($\chi^2$値):</label>
+          <input type="number" step="0.001" id="q1-chi2" class="input-field" placeholder="例: 5.594">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Kruskal-Wallis検定の $p$ 値:</label>
+          <input type="number" step="0.001" id="q1-p" class="input-field" placeholder="例: 0.2316">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">課題1の統計的判定（$\alpha = 0.05$）:</label>
+        <select id="q1-judge" class="input-field">
+          <option value="">選択してください</option>
+          <option value="not_sig">等分散性は棄却される（p &lt; 0.01）が、Kruskal-Wallis検定は p &ge; 0.05 のため年齢層間に有意な差があるとはいえない</option>
+          <option value="sig">等分散性が満たされ、Kruskal-Wallis検定でも年齢層間に有意な差が認められる</option>
+          <option value="equal_not_sig">等分散性は満たされるが、年齢層間に有意差はない</option>
+        </select>
+      </div>
+      <button class="btn btn-check" onclick="checkQ1()">🔍 課題1を検証する</button>
+      <div id="q1-feedback" class="feedback-box"></div>
+
+      <div class="form-group" style="margin-top: 18px;">
+        <label class="form-label">課題1の考察（箱ひげ図・分散の開き・Kruskal-Wallis検定の結果から言えること）:</label>
+        <textarea id="q1-text" class="input-field" placeholder="20-29歳群の大きな値（21.0）による分散の偏り（26.33 vs 60代の1.19）と、Kruskal-Wallis検定のp値に基づく結論を記述してください。" oninput="updateProgress()"></textarea>
+      </div>
+    </div>
+
+    <!-- Task 2 -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">課題2：<code>kadai1.tsv</code> の多重比較（Holm補正）と Welch の ANOVA との比較</h2>
+        <span class="badge badge-primary">多重比較・比較検証（20点）</span>
+      </div>
+      <p style="font-size: 0.92rem; color: var(--text-muted);">
+        <code>kadai1.tsv</code> に対して総当たりWilcoxon順位和検定（Holm補正）を実行し、さらに等分散を仮定しないWelchの1元配置分散分析（<code>oneway.test</code>）とも結論を比較してください。
+      </p>
+      <div class="code-box"><button class="copy-btn" onclick="copyCode(this)">📋 コピー</button><code># 総当たりWilcoxon順位和検定（対応なし・Holm補正）
+pairwise.wilcox.test(kadai1$SH, kadai1$Age, p.adj = "holm")
+
+# 参考：等分散を仮定しないWelchの1元配置分散分析（oneway.test）
+oneway.test(SH ~ Age, data = kadai1)</code></div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">総当たりWilcoxon（Holm補正）の最小 $p$ 値:</label>
+          <input type="number" step="0.01" id="q2-minp" class="input-field" placeholder="例: 0.67">
+        </div>
+        <div class="form-group">
+          <label class="form-label">5%水準で有意となったペア数:</label>
+          <select id="q2-sigpairs" class="input-field">
+            <option value="">選択してください</option>
+            <option value="0">0 通り（どの年齢層間にも有意差なし）</option>
+            <option value="1">1 通り（20-29 vs 50-59 のみ有意）</option>
+            <option value="2">2 通り</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">WelchのANOVA（<code>oneway.test</code>）の $F$ 値:</label>
+          <input type="number" step="0.001" id="q2-wf" class="input-field" placeholder="例: 1.874">
+        </div>
+        <div class="form-group">
+          <label class="form-label">WelchのANOVA（<code>oneway.test</code>）の $p$ 値:</label>
+          <input type="number" step="0.001" id="q2-wp" class="input-field" placeholder="例: 0.1775">
+        </div>
+      </div>
+      <button class="btn btn-check" onclick="checkQ2()">🔍 課題2を検証する</button>
+      <div id="q2-feedback" class="feedback-box"></div>
+
+      <div class="form-group" style="margin-top: 18px;">
+        <label class="form-label">課題2の考察（多重比較結果と、WelchのANOVAとの結論の一致について）:</label>
+        <textarea id="q2-text" class="input-field" placeholder="総当たりWilcoxon（Holm補正）の結果と、等分散を仮定しないWelchのANOVAの結果がどのように一致しているかを記述してください。" oninput="updateProgress()"></textarea>
+      </div>
+    </div>
+
+    <!-- Task 3 -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">課題3：肥満度4群と寿命の関係（<code>kadai2.tsv</code>）— Kruskal-Wallis検定と多重比較</h2>
+        <span class="badge badge-primary">多群ノンパラ（20点）</span>
+      </div>
+      <p style="font-size: 0.92rem; color: var(--text-muted);">
+        22名の肥満度カテゴリー（<code>A</code>＝やせ型 <code>Fat &lt;= -10</code>、<code>B</code>＝標準 <code>-10 &lt; Fat &lt; 10</code>、<code>C</code>＝過体重 <code>10 &lt; Fat &lt; 30</code>、<code>D</code>＝肥満 <code>30 &lt;= Fat</code>）と寿命（<code>Life</code>）のデータ（<code>kadai2.tsv</code>）に対して、Kruskal-Wallis検定と総当たりWilcoxon順位和検定（Holm補正）を実行してください。
+      </p>
+      <div class="code-box"><button class="copy-btn" onclick="copyCode(this)">📋 コピー</button><code>kadai2 &lt;- read.delim("kadai2.tsv", stringsAsFactors = TRUE)
+summary(kadai2)
+tapply(kadai2$Life, kadai2$FatIndex, median)
+
+# Kruskal-Wallis検定
+kruskal.test(kadai2$Life ~ kadai2$FatIndex)
+
+# 総当たりWilcoxon順位和検定（対応なし・Holm補正）
+pairwise.wilcox.test(kadai2$Life, kadai2$FatIndex, p.adj = "holm")</code></div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Kruskal-Wallis検定の <code>chi-squared</code> ($\chi^2$値):</label>
+          <input type="number" step="0.01" id="q3-chi2" class="input-field" placeholder="例: 11.72">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Kruskal-Wallis検定の $p$ 値:</label>
+          <input type="number" step="0.0001" id="q3-p" class="input-field" placeholder="例: 0.0084">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Wilcoxon Holm補正の <code>B vs D</code> の $p$ 値:</label>
+          <input type="number" step="0.001" id="q3-pbd" class="input-field" placeholder="例: 0.024">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Wilcoxon Holm補正の <code>B vs C</code> の $p$ 値:</label>
+          <input type="number" step="0.001" id="q3-pbc" class="input-field" placeholder="例: 0.148">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">課題3（ノンパラメトリック多重比較）で有意差（$p &lt; 0.05$）が認められたペア:</label>
+        <select id="q3-judge" class="input-field">
+          <option value="">選択してください</option>
+          <option value="bd_only">B（標準）と D（肥満）の1ペアのみが有意（p = 0.024）であり、B と C は非有意（p = 0.148）</option>
+          <option value="bd_bc">B vs D と B vs C の2ペアが有意</option>
+          <option value="none">どのペアにも有意差はない</option>
+        </select>
+      </div>
+      <button class="btn btn-check" onclick="checkQ3()">🔍 課題3を検証する</button>
+      <div id="q3-feedback" class="feedback-box"></div>
+
+      <div class="form-group" style="margin-top: 18px;">
+        <label class="form-label">課題3の考察（各肥満度カテゴリーの寿命中央値と検定結果の解釈）:</label>
+        <textarea id="q3-text" class="input-field" placeholder="標準体型 B（中央値79歳）と肥満 D（中央値57歳）の間に有意な寿命差があることなどを具体的に記述してください。" oninput="updateProgress()"></textarea>
+      </div>
+    </div>
+
+    <!-- Task 4 (Wow 1) -->
+    <div class="card card-wow">
+      <div class="card-header">
+        <h2 class="card-title">発展課題4【Wow①：ノンパラ vs パラメトリックの検出力対決（<code>kadai2.tsv</code>）】</h2>
+        <span class="badge badge-wow">Wow体験①（20点）</span>
+      </div>
+      <p style="font-size: 0.92rem; color: #475569;">
+        実は <code>kadai2.tsv</code> は正規性・等分散性の前提条件も満たします。同じデータに<strong>パラメトリック検定（1元配置分散分析 <code>aov</code> ＋ Tukey-Kramer多重比較と CLD：Compact Letter Display）</strong>を適用して、課題3（ノンパラメトリック検定）と検出力の違いを体感しましょう！
+      </p>
+      <div class="code-box"><button class="copy-btn" onclick="copyCode(this)">📋 コピー</button><code># (1) 正規性（Shapiro-Wilk）と等分散性（Bartlett）の確認
+tapply(kadai2$Life, kadai2$FatIndex, shapiro.test)
+bartlett.test(Life ~ FatIndex, data = kadai2)
+
+# (2) 1元配置分散分析（One-way ANOVA）とTukey-Kramer多重比較・CLD
+library(multcomp)
+res_k2 &lt;- aov(Life ~ FatIndex, data = kadai2)
+summary(res_k2)
+tukey_k2 &lt;- glht(res_k2, linfct = mcp(FatIndex = "Tukey"))
+summary(tukey_k2)
+cld(tukey_k2)
+par(mar = c(5.1, 4.1, 6, 2.1)); plot(cld(tukey_k2))
+
+# (3) 参考：総当たりt検定（Holm補正）
+pairwise.t.test(kadai2$Life, kadai2$FatIndex, p.adjust.method = "holm")</code></div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Bartlett検定の $p$ 値:</label>
+          <input type="number" step="0.001" id="q4-bp" class="input-field" placeholder="例: 0.3043">
+        </div>
+        <div class="form-group">
+          <label class="form-label">1-way ANOVA（<code>aov</code>）の $F$ 値:</label>
+          <input type="number" step="0.01" id="q4-f" class="input-field" placeholder="例: 6.785">
+        </div>
+        <div class="form-group">
+          <label class="form-label">1-way ANOVA（<code>aov</code>）の $p$ 値:</label>
+          <input type="number" step="0.0001" id="q4-ap" class="input-field" placeholder="例: 0.00296">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tukey法での <code>C - B</code> の調整済み $p$ 値:</label>
+          <input type="number" step="0.001" id="q4-pcb" class="input-field" placeholder="例: 0.0311">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label"><code>cld(tukey_k2)</code> のアルファベット（<code>A, B, C, D</code> の順）:</label>
+        <select id="q4-cld" class="input-field">
+          <option value="">選択してください</option>
+          <option value="ab_a_b_b">A = "ab", B = "a", C = "b", D = "b"（B vs D に加えて B vs C も有意！）</option>
+          <option value="a_a_b_b">A = "a", B = "a", C = "b", D = "b"</option>
+          <option value="ab_a_ab_b">A = "ab", B = "a", C = "ab", D = "b"（B vs D のみ有意）</option>
+        </select>
+      </div>
+      <button class="btn btn-check" onclick="checkQ4()">🔍 発展課題4を検証する</button>
+      <div id="q4-feedback" class="feedback-box"></div>
+
+      <div class="form-group" style="margin-top: 18px;">
+        <label class="form-label">発展課題4の考察（なぜノンパラ検定では B vs C が非有意で、ANOVA+Tukeyでは有意になったのか？）:</label>
+        <textarea id="q4-text" class="input-field" placeholder="ノンパラメトリック検定の「順位変換による頑健さ vs 情報量（検出力）の低下」というトレードオフと、パラメトリック検定を使い分ける意義を記述してください。" oninput="updateProgress()"></textarea>
+      </div>
+    </div>
+
+    <!-- Task 5 (Wow 2 + Series Capstone) -->
+    <div class="card card-wow">
+      <div class="card-header">
+        <h2 class="card-title">発展課題5【Wow②：対応あり3群の Friedman 検定 ＆ 全5回総まとめ検定選び】</h2>
+        <span class="badge badge-wow">Wow体験②＋総まとめ（20点）</span>
+      </div>
+      <p style="font-size: 0.92rem; color: #475569;">
+        同一の被験者5名で薬剤投与前（<code>before</code>）・1週後（<code>after01</code>）・2週後（<code>after02</code>）の血圧グレード（順序尺度）を追跡したデータ（<code>exercise2.tsv</code>）に対して <strong>Friedman検定</strong> と <strong>対応あり総当たりWilcoxon符号順位検定（Holm補正）</strong> を実行し、さらに全5回シリーズの「適切な検定選び」を確認してください。
+      </p>
+      <div class="code-box"><button class="copy-btn" onclick="copyCode(this)">📋 コピー</button><code>exercise2 &lt;- read.delim("exercise2.tsv", stringsAsFactors = TRUE)
+
+# (1) Friedman検定（行列 as.matrix() に変換して渡す）
+friedman.test(as.matrix(exercise2))
+
+# (2) ワイド形式をスタック形式に変換して対応あり多重比較（Holm補正）
+StackedData &lt;- stack(exercise2[, c("before", "after01", "after02")])
+names(StackedData) &lt;- c("Grade", "Time")
+pairwise.wilcox.test(StackedData$Grade, StackedData$Time,
+                     paired = TRUE, p.adj = "holm")</code></div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Friedman検定の <code>chi-squared</code> ($\chi^2$値):</label>
+          <input type="number" step="0.1" id="q5-chi2" class="input-field" placeholder="例: 10">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Friedman検定の $p$ 値:</label>
+          <input type="number" step="0.0001" id="q5-fp" class="input-field" placeholder="例: 0.0067">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Holm補正 <code>pairwise.wilcox.test</code> の各ペア $p$ 値:</label>
+          <input type="number" step="0.01" id="q5-hp" class="input-field" placeholder="例: 0.11">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">【全5回総まとめ】「①極端な外れ値があり正規分布しない独立2群の比較」と「②同一個体の4時点の順序尺度データ比較」の適切な組み合わせ:</label>
+        <select id="q5-choice" class="input-field">
+          <option value="">選択してください</option>
+          <option value="wilcox_and_friedman">① Wilcoxonの順位和検定（Mann-Whitney U検定） / ② Friedman検定</option>
+          <option value="student_and_kruskal">① Studentのt検定 / ② Kruskal-Wallis検定</option>
+          <option value="signed_and_anova">① Wilcoxonの符号順位検定 / ② 繰り返しあり2元配置ANOVA</option>
+        </select>
+      </div>
+      <button class="btn btn-check" onclick="checkQ5()">🔍 発展課題5を検証する</button>
+      <div id="q5-feedback" class="feedback-box"></div>
+
+      <div class="form-group" style="margin-top: 18px;">
+        <label class="form-label">発展課題5の考察（Friedman検定が有意なのにHolm補正多重比較が全ペア非有意になった理由と解釈の仕方）:</label>
+        <textarea id="q5-text" class="input-field" placeholder="n=5という小標本・同順位（タイ）補正・多重検定のHolm補正が重なった結果であること、およびこの結果を論文・レポートでどう表現すべきかを記述してください。" oninput="updateProgress()"></textarea>
+      </div>
+    </div>
+
+    <!-- Overall Reflection -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">💡 第11回（および全5回統計検定シリーズ）の総合考察</h2>
+        <span class="badge badge-secondary">必須記述</span>
+      </div>
+      <div class="form-group">
+        <label class="form-label">全5回（第7回〜第11回）を通じて習得した「データ構造・前提条件に応じた統計検定の選び方」を自分の言葉でまとめてください:</label>
+        <textarea id="overall-text" class="input-field" style="min-height: 120px;" placeholder="「対応の有無」「群の数・要因の数」「正規性・等分散性（パラメトリック vs ノンパラメトリック）」「多重検定の罠と補正（FWER制御）」をどのように見極めて使い分けるか、全5回のまとめとして記述してください。" oninput="updateProgress()"></textarea>
+      </div>
+    </div>
+
+    <!-- Submit Button -->
+    <div class="card" style="text-align: center; background: #f8fafc;">
+      <p style="font-size: 0.9rem; color: #475569; margin-bottom: 14px;">
+        すべての数値検証と考察の入力が終わったら、下のボタンを押して<strong>提出用レポートHTML</strong>をダウンロードしてください。
+      </p>
+      <button class="btn btn-submit" id="btn-download" onclick="generateReportHTML()">
+        📥 提出用レポートHTMLを書き出す（学籍番号_氏名_第11回課題レポート.html）
+      </button>
+    </div>
+
+  </div>
+
+  <script>
+    const scores = { q1: 0, q2: 0, q3: 0, q4: 0, q5: 0 };
+
+    function copyCode(btn) {
+      const codeElem = btn.parentElement.querySelector('code');
+      navigator.clipboard.writeText(codeElem.innerText).then(() => {
+        const orig = btn.innerText;
+        btn.innerText = '✓ コピー完了！';
+        btn.style.background = '#16a34a';
+        btn.style.color = '#ffffff';
+        setTimeout(() => {
+          btn.innerText = orig;
+          btn.style.background = '';
+          btn.style.color = '';
+        }, 1800);
+      });
+    }
+
+    function updateTotalScore() {
+      const total = scores.q1 + scores.q2 + scores.q3 + scores.q4 + scores.q5;
+      document.getElementById('total-score').innerText = total;
+      updateProgress();
+    }
+
+    function near(val, target, tol) {
+      const n = parseFloat(val);
+      return !isNaN(n) && Math.abs(n - target) <= tol;
+    }
+
+    // Q1 Check: kadai1.tsv Bartlett + Kruskal-Wallis
+    function checkQ1() {
+      const k2 = document.getElementById('q1-k2').value;
+      const chi2 = document.getElementById('q1-chi2').value;
+      const p = document.getElementById('q1-p').value;
+      const judge = document.getElementById('q1-judge').value;
+      const fb = document.getElementById('q1-feedback');
+
+      const ok = near(k2, 14.439, 0.15) && near(chi2, 5.5936, 0.05) && near(p, 0.2316, 0.005) && judge === 'not_sig';
+      if (ok) {
+        scores.q1 = 20;
+        showFeedback(fb, true, '🎉 正解です！(+20点) Bartlett検定 K²=14.439 (p=0.0060) で不等分散を確認し、Kruskal-Wallis検定 χ²=5.5936, df=4, p=0.2316 より「年齢層間に有意な差はない」と正しく判定できました！');
+      } else {
+        scores.q1 = 0;
+        showFeedback(fb, false, '❌ 誤りがあります。bartlett.test(SH ~ Age, data = kadai1) の K-squared=14.439、kruskal.test(kadai1$SH ~ kadai1$Age) の chi-squared=5.5936、p-value=0.2316、判定は「有意差なし」になります。');
+      }
+      updateTotalScore();
+    }
+
+    // Q2 Check: kadai1.tsv pairwise.wilcox.test + Welch ANOVA
+    function checkQ2() {
+      const minp = document.getElementById('q2-minp').value;
+      const sig = document.getElementById('q2-sigpairs').value;
+      const wf = document.getElementById('q2-wf').value;
+      const wp = document.getElementById('q2-wp').value;
+      const fb = document.getElementById('q2-feedback');
+
+      const ok = near(minp, 0.67, 0.02) && sig === '0' && near(wf, 1.8743, 0.03) && near(wp, 0.1775, 0.005);
+      if (ok) {
+        scores.q2 = 20;
+        showFeedback(fb, true, '🎉 正解です！(+20点) 総当たりWilcoxon(Holm)の最小p値は 0.67（有意ペア0通り）、WelchのANOVAでも F=1.8743, p=0.1775 となり、どちらの手法でも「有意差なし」で一致しました！');
+      } else {
+        scores.q2 = 0;
+        showFeedback(fb, false, '❌ 誤りがあります。pairwise.wilcox.test(..., p.adj="holm") の最小p値は 0.67（有意ペア0通り）、oneway.test(SH ~ Age, data=kadai1) は F=1.8743, p-value=0.1775 になります。');
+      }
+      updateTotalScore();
+    }
+
+    // Q3 Check: kadai2.tsv Kruskal-Wallis + pairwise.wilcox.test
+    function checkQ3() {
+      const chi2 = document.getElementById('q3-chi2').value;
+      const p = document.getElementById('q3-p').value;
+      const pbd = document.getElementById('q3-pbd').value;
+      const pbc = document.getElementById('q3-pbc').value;
+      const judge = document.getElementById('q3-judge').value;
+      const fb = document.getElementById('q3-feedback');
+
+      const ok = near(chi2, 11.722, 0.08) && near(p, 0.008397, 0.0005) && near(pbd, 0.024, 0.003) && near(pbc, 0.148, 0.005) && judge === 'bd_only';
+      if (ok) {
+        scores.q3 = 20;
+        showFeedback(fb, true, '🎉 正解です！(+20点) Kruskal-Wallis χ²=11.722 (p=0.0084) で1%水準有意となり、Holm補正付き総当たりWilcoxonでは B vs D (p=0.024) の1ペアのみ有意（B vs C は p=0.148 で非有意）でした！');
+      } else {
+        scores.q3 = 0;
+        showFeedback(fb, false, '❌ 誤りがあります。kruskal.test(kadai2$Life ~ kadai2$FatIndex) は chi-squared=11.722, p=0.008397、pairwise.wilcox.test(..., p.adj="holm") は B-D=0.024, B-C=0.148（B vs D のみ有意）になります。');
+      }
+      updateTotalScore();
+    }
+
+    // Q4 Check: kadai2.tsv Parametric ANOVA + Tukey CLD (Wow 1)
+    function checkQ4() {
+      const bp = document.getElementById('q4-bp').value;
+      const f = document.getElementById('q4-f').value;
+      const ap = document.getElementById('q4-ap').value;
+      const pcb = document.getElementById('q4-pcb').value;
+      const cld = document.getElementById('q4-cld').value;
+      const fb = document.getElementById('q4-feedback');
+
+      const ok = near(bp, 0.3043, 0.01) && near(f, 6.785, 0.05) && near(ap, 0.00296, 0.0003) && near(pcb, 0.03112, 0.002) && cld === 'ab_a_b_b';
+      if (ok) {
+        scores.q4 = 20;
+        showFeedback(fb, true, '🎉 正解です！(+20点) Bartlett p=0.3043 で等分散を満たし、ANOVA F=6.785 (p=0.00296)、Tukey法では C - B も p=0.0311 で有意（CLD: A="ab", B="a", C="b", D="b"）！ パラメトリック検定の検出力の高さを体感できました！');
+      } else {
+        scores.q4 = 0;
+        showFeedback(fb, false, '❌ 誤りがあります。Bartlett p=0.3043、aov() は F=6.785, Pr(>F)=0.00296、Tukey法の C - B は p=0.03112、CLDは A="ab", B="a", C="b", D="b" になります。');
+      }
+      updateTotalScore();
+    }
+
+    // Q5 Check: exercise2.tsv Friedman + Holm + Capstone Quiz (Wow 2)
+    function checkQ5() {
+      const chi2 = document.getElementById('q5-chi2').value;
+      const fp = document.getElementById('q5-fp').value;
+      const hp = document.getElementById('q5-hp').value;
+      const choice = document.getElementById('q5-choice').value;
+      const fb = document.getElementById('q5-feedback');
+
+      const ok = near(chi2, 10, 0.05) && near(fp, 0.006738, 0.0005) && near(hp, 0.11, 0.01) && choice === 'wilcox_and_friedman';
+      if (ok) {
+        scores.q5 = 20;
+        showFeedback(fb, true, '🎉 正解です！(+20点) Friedman検定は χ²=10, df=2, p=0.006738 で明確に有意なのに、小標本(n=5)のHolm補正多重比較では全ペア p=0.11 で非有意になる現象を確認でき、検定選びもパーフェクトです！');
+      } else {
+        scores.q5 = 0;
+        showFeedback(fb, false, '❌ 誤りがあります。friedman.test(as.matrix(exercise2)) は chi-squared=10, p=0.006738、Holm補正 pairwise.wilcox.test は全ペア p=0.11、検定選びは「① Wilcoxonの順位和検定 / ② Friedman検定」が正解です。');
+      }
+      updateTotalScore();
+    }
+
+    function showFeedback(elem, isSuccess, msg) {
+      elem.style.display = 'block';
+      elem.className = 'feedback-box ' + (isSuccess ? 'feedback-success' : 'feedback-error');
+      elem.innerText = msg;
+    }
+
+    // Progress Calculation
+    function updateProgress() {
+      const studentId = document.getElementById('student-id').value.trim();
+      const studentName = document.getElementById('student-name').value.trim();
+      const q1Text = document.getElementById('q1-text').value.trim();
+      const q2Text = document.getElementById('q2-text').value.trim();
+      const q3Text = document.getElementById('q3-text').value.trim();
+      const q4Text = document.getElementById('q4-text').value.trim();
+      const q5Text = document.getElementById('q5-text').value.trim();
+      const overallText = document.getElementById('overall-text').value.trim();
+
+      const totalScore = scores.q1 + scores.q2 + scores.q3 + scores.q4 + scores.q5;
+
+      let filledCount = 0;
+      if (studentId) filledCount++;
+      if (studentName) filledCount++;
+      if (totalScore >= 60) filledCount += 2;
+      if (totalScore >= 100) filledCount += 1;
+      if (q1Text.length >= 10) filledCount++;
+      if (q2Text.length >= 10) filledCount++;
+      if (q3Text.length >= 10) filledCount++;
+      if (q4Text.length >= 15) filledCount++;
+      if (q5Text.length >= 15) filledCount++;
+      if (overallText.length >= 20) filledCount++;
+
+      const pct = Math.min(100, Math.round((filledCount / 11) * 100));
+      document.getElementById('progress-percent').innerText = pct + '%';
+      document.getElementById('progress-bar-fill').style.width = pct + '%';
+    }
+
+    // Generate Submission HTML
+    function generateReportHTML() {
+      const sid = document.getElementById('student-id').value.trim();
+      const sname = document.getElementById('student-name').value.trim();
+
+      if (!sid || !sname) {
+        alert('学籍番号と氏名を入力してください。');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      const totalScore = scores.q1 + scores.q2 + scores.q3 + scores.q4 + scores.q5;
+      const now = new Date().toLocaleString('ja-JP');
+
+      const reportData = {
+        lecture: 11,
+        studentId: sid,
+        studentName: sname,
+        submissionDate: now,
+        score: totalScore,
+        scoresDetail: scores,
+        q1: {
+          k2: document.getElementById('q1-k2').value,
+          chi2: document.getElementById('q1-chi2').value,
+          p: document.getElementById('q1-p').value,
+          judge: document.getElementById('q1-judge').value,
+          text: document.getElementById('q1-text').value
+        },
+        q2: {
+          minp: document.getElementById('q2-minp').value,
+          sigpairs: document.getElementById('q2-sigpairs').value,
+          wf: document.getElementById('q2-wf').value,
+          wp: document.getElementById('q2-wp').value,
+          text: document.getElementById('q2-text').value
+        },
+        q3: {
+          chi2: document.getElementById('q3-chi2').value,
+          p: document.getElementById('q3-p').value,
+          pbd: document.getElementById('q3-pbd').value,
+          pbc: document.getElementById('q3-pbc').value,
+          judge: document.getElementById('q3-judge').value,
+          text: document.getElementById('q3-text').value
+        },
+        q4: {
+          bp: document.getElementById('q4-bp').value,
+          f: document.getElementById('q4-f').value,
+          ap: document.getElementById('q4-ap').value,
+          pcb: document.getElementById('q4-pcb').value,
+          cld: document.getElementById('q4-cld').value,
+          text: document.getElementById('q4-text').value
+        },
+        q5: {
+          chi2: document.getElementById('q5-chi2').value,
+          fp: document.getElementById('q5-fp').value,
+          hp: document.getElementById('q5-hp').value,
+          choice: document.getElementById('q5-choice').value,
+          text: document.getElementById('q5-text').value
+        },
+        overallText: document.getElementById('overall-text').value
+      };
+
+      const metaJSON = JSON.stringify(reportData);
+
+      let hash = 0;
+      for (let i = 0; i < metaJSON.length; i++) {
+        hash = ((hash << 5) - hash) + metaJSON.charCodeAt(i);
+        hash |= 0;
+      }
+
+      const htmlContent = `<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>${sid}_${sname}_第11回課題レポート</title>
+  <style>
+    body { font-family: -apple-system, sans-serif; line-height: 1.6; max-width: 800px; margin: 40px auto; padding: 20px; color: #1e293b; background: #fff; }
+    h1 { color: #1e3a8a; border-bottom: 2px solid #1e3a8a; padding-bottom: 8px; font-size: 1.6rem; }
+    h2 { color: #0d9488; margin-top: 24px; font-size: 1.2rem; border-left: 4px solid #0d9488; padding-left: 8px; }
+    .meta-box { background: #f8fafc; border: 1px solid #e2e8f0; padding: 16px; border-radius: 8px; margin: 20px 0; display: flex; justify-content: space-between; align-items: center; }
+    .score-badge { font-size: 1.3rem; font-weight: 800; color: #0284c7; }
+    .item-box { background: #f1f5f9; padding: 12px; border-radius: 6px; margin: 8px 0; }
+    .text-box { background: #fff; border: 1px solid #cbd5e1; padding: 12px; border-radius: 6px; margin-top: 6px; white-space: pre-wrap; font-size: 0.95rem; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+    th, td { border: 1px solid #cbd5e1; padding: 8px 12px; text-align: left; font-size: 0.9rem; }
+    th { background: #f8fafc; }
+    @media print { body { margin: 0; padding: 0; } }
+  </style>
+  <!-- Embedded Grading Metadata for Automated Evaluation -->
+  <script id="submission-metadata" type="application/json" data-checksum="${hash}">
+  ${metaJSON}
+  <\/script>
+  <script id="grading-data" type="application/json" data-checksum="${hash}">
+  ${metaJSON}
+  <\/script>
+</head>
+<body>
+  <h1>生物情報処理演習 第11回 課題レポート</h1>
+  <div class="meta-box">
+    <div>
+      <p><strong>学籍番号：</strong> ${sid}</p>
+      <p><strong>氏名：</strong> ${sname}</p>
+      <p style="font-size: 0.85rem; color: #64748b;">提出生成日時: ${now}</p>
+    </div>
+    <div style="text-align: right;">
+      <p>客観テスト得点</p>
+      <div class="score-badge">${totalScore} / 100 点</div>
+    </div>
+  </div>
+
+  <h2>1. 課題1（年齢別ホルモン濃度 kadai1.tsv：Bartlett &amp; Kruskal-Wallis検定: 20点）</h2>
+  <table>
+    <tr><th>Bartlett K²</th><th>Kruskal χ²</th><th>Kruskal p値</th><th>判定</th><th>得点</th></tr>
+    <tr><td>${reportData.q1.k2 || '-'}</td><td>${reportData.q1.chi2 || '-'}</td><td>${reportData.q1.p || '-'}</td><td>${reportData.q1.judge || '-'}</td><td>${scores.q1} / 20点</td></tr>
+  </table>
+  <div class="item-box">
+    <strong>課題1の考察:</strong>
+    <div class="text-box">${reportData.q1.text || '（未記入）'}</div>
+  </div>
+
+  <h2>2. 課題2（kadai1.tsv の多重比較と Welch の ANOVA 比較: 20点）</h2>
+  <table>
+    <tr><th>Wilcoxon Holm 最小p値</th><th>有意ペア数</th><th>Welch F値</th><th>Welch p値</th><th>得点</th></tr>
+    <tr><td>${reportData.q2.minp || '-'}</td><td>${reportData.q2.sigpairs || '-'}</td><td>${reportData.q2.wf || '-'}</td><td>${reportData.q2.wp || '-'}</td><td>${scores.q2} / 20点</td></tr>
+  </table>
+  <div class="item-box">
+    <strong>課題2の考察:</strong>
+    <div class="text-box">${reportData.q2.text || '（未記入）'}</div>
+  </div>
+
+  <h2>3. 課題3（肥満度と寿命 kadai2.tsv：Kruskal-Wallis &amp; Wilcoxon Holm: 20点）</h2>
+  <table>
+    <tr><th>Kruskal χ²</th><th>Kruskal p値</th><th>B vs D p値</th><th>B vs C p値</th><th>判定</th><th>得点</th></tr>
+    <tr><td>${reportData.q3.chi2 || '-'}</td><td>${reportData.q3.p || '-'}</td><td>${reportData.q3.pbd || '-'}</td><td>${reportData.q3.pbc || '-'}</td><td>${reportData.q3.judge || '-'}</td><td>${scores.q3} / 20点</td></tr>
+  </table>
+  <div class="item-box">
+    <strong>課題3の考察:</strong>
+    <div class="text-box">${reportData.q3.text || '（未記入）'}</div>
+  </div>
+
+  <h2>4. 発展課題4【Wow①：ノンパラ vs パラメトリック検出力比較（kadai2.tsv）】(20点)</h2>
+  <table>
+    <tr><th>Bartlett p値</th><th>ANOVA F値</th><th>ANOVA p値</th><th>Tukey C-B p値</th><th>CLD</th><th>得点</th></tr>
+    <tr><td>${reportData.q4.bp || '-'}</td><td>${reportData.q4.f || '-'}</td><td>${reportData.q4.ap || '-'}</td><td>${reportData.q4.pcb || '-'}</td><td>${reportData.q4.cld || '-'}</td><td>${scores.q4} / 20点</td></tr>
+  </table>
+  <div class="item-box">
+    <strong>ノンパラ vs パラメトリックの検出力の考察:</strong>
+    <div class="text-box">${reportData.q4.text || '（未記入）'}</div>
+  </div>
+
+  <h2>5. 発展課題5【Wow②：Friedman検定（exercise2.tsv）＆ 全5回総まとめ】(20点)</h2>
+  <table>
+    <tr><th>Friedman χ²</th><th>Friedman p値</th><th>Holm補正 p値</th><th>検定選びクイズ</th><th>得点</th></tr>
+    <tr><td>${reportData.q5.chi2 || '-'}</td><td>${reportData.q5.fp || '-'}</td><td>${reportData.q5.hp || '-'}</td><td>${reportData.q5.choice || '-'}</td><td>${scores.q5} / 20点</td></tr>
+  </table>
+  <div class="item-box">
+    <strong>Friedman検定と多重比較の保守性の考察:</strong>
+    <div class="text-box">${reportData.q5.text || '（未記入）'}</div>
+  </div>
+
+  <h2>6. 総合考察（第11回および全5回シリーズ総まとめ）</h2>
+  <div class="item-box">
+    <div class="text-box">${reportData.overallText || '（未記入）'}</div>
+  </div>
+</body>
+</html>`;
+
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${sid}_${sname}_第11回課題レポート.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      alert(`✅ レポートHTMLを生成・保存しました！\n\nファイル名: ${sid}_${sname}_第11回課題レポート.html\n\nこのファイルを大学の提出システム（小テスト・TACT）に提出してください。`);
+    }
+  </script>
+</body>
+</html>

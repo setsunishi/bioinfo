@@ -1,0 +1,309 @@
+---
+title: "生物情報処理演習 第11回：ノンパラメトリック検定（順位和検定・Kruskal-Wallis・Friedman）"
+author: "氏名・学籍番号をここに記入"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    toc_depth: 3
+    toc_float: true
+    number_sections: true
+    theme: flatly
+    highlight: tango
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+```
+
+```{=html}
+<!-- コードブロック用コピーボタンのスタイル & スクリプト -->
+<style>
+div.sourceCode, pre.sourceCode {
+  position: relative !important;
+  padding-top: 28px !important;
+}
+.btn-code-copy {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-weight: 600;
+  color: #475569;
+  background-color: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  cursor: pointer;
+  opacity: 0.85;
+  transition: all 0.2s ease;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+.btn-code-copy:hover {
+  opacity: 1;
+  background-color: #ffffff;
+  color: #1e293b;
+  border-color: #94a3b8;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transform: translateY(-1px);
+}
+.btn-code-copy.copied {
+  background-color: #dcfce7 !important;
+  color: #15803d !important;
+  border-color: #86efac !important;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var blocks = document.querySelectorAll('div.sourceCode, pre.sourceCode');
+  blocks.forEach(function(block) {
+    if (block.querySelector('.btn-code-copy')) return;
+
+    var btn = document.createElement('button');
+    btn.className = 'btn-code-copy';
+    btn.type = 'button';
+    btn.innerHTML = '📋 コピー';
+
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      var codeElem = block.querySelector('code');
+      var textToCopy = codeElem ? codeElem.innerText : block.innerText;
+
+      var copySuccess = function() {
+        btn.innerHTML = '✓ コピー完了！';
+        btn.classList.add('copied');
+        setTimeout(function() {
+          btn.innerHTML = '📋 コピー';
+          btn.classList.remove('copied');
+        }, 2000);
+      };
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(textToCopy).then(copySuccess).catch(function() {
+          fallbackCopy(textToCopy, copySuccess);
+        });
+      } else {
+        fallbackCopy(textToCopy, copySuccess);
+      }
+    });
+
+    block.appendChild(btn);
+  });
+
+  function fallbackCopy(text, callback) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    ta.style.top = '-9999px';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try {
+      document.execCommand('copy');
+      callback();
+    } catch (err) {
+      console.error('コピーに失敗しました', err);
+    }
+    document.body.removeChild(ta);
+  }
+});
+</script>
+```
+
+# はじめに（演習の背景と目的）
+
+全5回にわたる「統計学的仮説検定シリーズ」の最終回となる本日は、**データが正規分布に従わない場合・外れ値がある場合・順序尺度（グレード・評点など）の場合**に用いる**「ノンパラメトリック検定（Nonparametric Tests）」**を学びます。
+
+| 回 | テーマ | 主な対象と検定手法 |
+|:---|:---|:---|
+| 第7回 | 検定①：1標本 & 対応のある2標本のt検定 | 同一個体の前後比較（正規分布仮定） |
+| 第8回 | 検定②：独立2群の検定（対応なし） | 異なる2群の比較（Student vs Welch） |
+| 第9回 | 検定③：1元配置分散分析と多重比較 | 1要因3群以上の比較（ANOVA・Tukey・Holm・Dunnett） |
+| 第10回 | 検定④：2元配置分散分析と交互作用 | 2要因の主効果・交互作用・反復測定ANOVA |
+| **第11回（最終回）** | **検定⑤：ノンパラメトリック検定** | **順位に基づく検定（Wilcoxon・Friedman・Kruskal-Wallis＋Holm補正多重比較）** |
+
+> **📌 提出方法について（スライド・Web共通）**  
+> 本R Markdownファイル（`ひな型.Rmd`）は、手元のRStudioで全コードを一括実行してグラフや数値を手元で確認するための学習補助用ファイルです。課題の提出は、Web課題ワークブック（`kadai11_interactive.html`）に課題1〜3・発展課題4〜5を入力して書き出した **`学籍番号_氏名_第11回課題レポート.html`** を提出してください。
+
+```{r}
+# 初回のみ必要に応じてインストール: install.packages(c("multcomp", "nortest"))
+library(multcomp)
+library(nortest)
+```
+
+---
+
+# 課題1：年齢別5群の血中ホルモン濃度（`kadai1.tsv`）の等分散性確認と Kruskal-Wallis 検定
+
+**課題内容**：健常成人32名について血中ホルモンAの濃度（`SH`）を測定し、年齢層5群（`Age`: `20-29`, `30-39`, `40-49`, `50-59`, `60-`）で分布を比較した（`kadai1.tsv`：TSV＝Tab-Separated Values、タブ区切りテキスト）。等分散性の確認を行った上で、Kruskal-Wallis検定により年齢層と血中ホルモン濃度に関連があるか検定しなさい。
+
+```{r}
+kadai1 <- read.delim("kadai1.tsv", stringsAsFactors = TRUE)
+summary(kadai1)
+
+# 箱ひげ図＋ドットプロットで各年齢層の分布と外れ値を確認
+boxplot(SH ~ Age, data = kadai1,
+        main = "課題1: 年齢層別の血中ホルモン濃度 (SH)",
+        xlab = "年齢層 (Age)", ylab = "血中ホルモン濃度 (SH)",
+        col = c("#dbeafe", "#e0f2fe", "#ccfbf1", "#fef3c7", "#fee2e2"))
+stripchart(SH ~ Age, data = kadai1, vertical = TRUE, method = "jitter",
+           pch = 16, col = "#334155", add = TRUE)
+
+# 各群の分散と等分散性の検定（Bartlett検定）
+tapply(kadai1$SH, kadai1$Age, var)
+bartlett.test(SH ~ Age, data = kadai1)
+
+# Kruskal-Wallis検定（対応なし3群以上のノンパラメトリック検定）
+kruskal.test(kadai1$SH ~ kadai1$Age)
+```
+
+### 【課題1の解釈】
+- `20-29` 群に `21.0` という大きな値が含まれ、群ごとの分散は `20-29` の `26.33` から `60-` の `1.19` まで20倍以上の開きがあります。Bartlett検定でも $K^2 = 14.439, df = 4, p = 0.0060 < 0.01$ となり、等分散性の仮定は明確に棄却されます。
+- そこでノンパラメトリック検定である Kruskal-Wallis 検定を実行したところ、$\chi^2 = 5.5936, df = 4, p = 0.2316$（$p \ge 0.05$）となり、5%水準で帰無仮説を棄却できませんでした。すなわち、**年齢層によって血中ホルモン濃度に有意な差があるとはいえません**。
+
+---
+
+# 課題2：`kadai1.tsv` の多重比較（Holm補正）と Welch の ANOVA との比較
+
+**課題内容**：`kadai1.tsv` について、総当たりWilcoxon順位和検定（Holm補正）と、等分散を仮定しないWelchの1元配置分散分析（`oneway.test`）を実行し、Kruskal-Wallis検定の結果と比較しなさい。
+
+```{r}
+# 総当たりWilcoxon順位和検定（対応なし・Holm補正）
+pairwise.wilcox.test(kadai1$SH, kadai1$Age, p.adj = "holm")
+
+# 参考：等分散を仮定しないWelchの1元配置分散分析（oneway.test）
+oneway.test(SH ~ Age, data = kadai1)
+```
+
+### 【課題2の解釈】
+- 総当たりWilcoxon順位和検定（Holm補正）では、10ペアすべてで調整済み $p$ 値が $0.67 \sim 1.00$ となり、**有意差のあるペアは0通り**でした。
+- また、等分散を仮定しない Welch の ANOVA でも $F = 1.8743, df_1 = 4, df_2 = 12.468, p = 0.1775$（$p \ge 0.05$）となり、Kruskal-Wallis検定（$p = 0.2316$）と同様に「年齢層間に有意な差はない」という一致した結論が得られました。
+
+---
+
+# 課題3：肥満度4群と寿命の関係（`kadai2.tsv`）— Kruskal-Wallis検定と多重比較
+
+**課題内容**：22名の肥満度と寿命（`Life`）のデータについて、肥満度を4つのカテゴリー（`FatIndex`: `A`＝やせ型 `Fat <= -10`、`B`＝標準 `-10 < Fat < 10`、`C`＝過体重 `10 < Fat < 30`、`D`＝肥満 `30 <= Fat`）に分類した（`kadai2.tsv`）。Kruskal-Wallis検定および総当たりWilcoxon順位和検定（Holm補正）を実行しなさい。
+
+```{r}
+kadai2 <- read.delim("kadai2.tsv", stringsAsFactors = TRUE)
+summary(kadai2)
+
+# 箱ひげ図＋ドットプロット
+boxplot(Life ~ FatIndex, data = kadai2,
+        main = "課題3: 肥満度カテゴリー (FatIndex) 別の寿命 (Life)",
+        xlab = "肥満度カテゴリー (A: やせ / B: 標準 / C: 過体重 / D: 肥満)",
+        ylab = "寿命 (歳)",
+        col = c("#dbeafe", "#dcfce7", "#fef3c7", "#fee2e2"))
+stripchart(Life ~ FatIndex, data = kadai2, vertical = TRUE, method = "jitter",
+           pch = 16, col = "#334155", add = TRUE)
+
+# 各群の平均と中央値
+tapply(kadai2$Life, kadai2$FatIndex, mean)
+tapply(kadai2$Life, kadai2$FatIndex, median)
+
+# Kruskal-Wallis検定
+kruskal.test(kadai2$Life ~ kadai2$FatIndex)
+
+# 総当たりWilcoxon順位和検定（Holm補正）
+pairwise.wilcox.test(kadai2$Life, kadai2$FatIndex, p.adj = "holm")
+```
+
+### 【課題3の解釈】
+- Kruskal-Wallis検定では $\chi^2 = 11.722, df = 3, p = 0.008397 < 0.01$ となり、1%水準で肥満度カテゴリー間に有意な差が認められました。
+- 総当たりWilcoxon順位和検定（Holm補正）では、**標準体型 `B`（中央値 79歳）と肥満 `D`（中央値 57歳）の間のみが $p = 0.024 < 0.05$ で有意**となり、`B` と過体重 `C`（中央値 62歳）の差は $p = 0.148$ で有意水準5%に届きませんでした。
+
+---
+
+# 発展課題4【Wow体験①：ノンパラメトリック検定 vs パラメトリック検定の検出力対決（`kadai2.tsv`）】
+
+**課題内容**：`kadai2.tsv` について正規性（Shapiro-Wilk検定）と等分散性（Bartlett検定）を確認した上で、1元配置分散分析（`aov`）、Tukey-Kramer多重比較とCLD（Compact Letter Display：アルファベット表記）、および総当たりt検定（Holm補正）を実行し、課題3のノンパラメトリック検定の結果と検出力の違いを比較・考察しなさい。
+
+```{r}
+# (1) 各群の正規性検定（Shapiro-Wilk検定）と等分散性検定（Bartlett検定）
+tapply(kadai2$Life, kadai2$FatIndex, shapiro.test)
+bartlett.test(Life ~ FatIndex, data = kadai2)
+
+# (2) 1元配置分散分析（One-way ANOVA）
+res_k2 <- aov(Life ~ FatIndex, data = kadai2)
+summary(res_k2)
+
+# (3) Tukey-Kramer多重比較とCLD（Compact Letter Display）
+tukey_k2 <- glht(res_k2, linfct = mcp(FatIndex = "Tukey"))
+summary(tukey_k2)
+cld(tukey_k2)
+
+par(mar = c(5.1, 4.1, 6, 2.1))
+plot(cld(tukey_k2), main = "発展課題4: 肥満度カテゴリー別 寿命のCLD付き箱ひげ図")
+
+# (4) 参考：総当たりt検定（Holm補正）
+pairwise.t.test(kadai2$Life, kadai2$FatIndex, p.adjust.method = "holm")
+```
+
+### 【発展課題4の考察ポイント：なぜ検出力に差が生じたのか？】
+| 検定手法 | 全体検定の $p$ 値 | `B vs D`（標準 vs 肥満） | `B vs C`（標準 vs 過体重） | 有意ペア数 |
+|:---|:---:|:---:|:---:|:---:|
+| **ノンパラメトリック**<br>（Kruskal-Wallis + Wilcoxon Holm） | `0.008397` (\*\*) | **`0.024`** (\*) | `0.148` (ns) | **1ペア** |
+| **パラメトリック**<br>（1-way ANOVA + Tukey-Kramer） | **`0.00296`** (\*\*) | **`0.00291`** (\*\*) | **`0.03112`** (\*) | **2ペア** |
+| **パラメトリック（参考）**<br>（総当たりt検定 + Holm補正） | — | **`0.0034`** (\*\*) | **`0.0339`** (\*) | **2ペア** |
+
+- `kadai2.tsv` は Shapiro-Wilk検定（全4群 $p \ge 0.3609$）・Bartlett検定（$K^2 = 3.6301, p = 0.3043$）ともに満たしています。
+- ノンパラメトリック検定はすべての実測値を「順位（1位〜22位）」に置き換えるため、外れ値や分布の歪みに非常に強い反面、**数値の具体的な差の大きさという情報の一部を捨てるため、正規分布に従うデータではパラメトリック検定より検出力（差を検出する力）がやや低くなります**。
+- その結果、同じデータでもパラメトリック検定（ANOVA + Tukey法）では `B vs D` に加えて **`B vs C`（$p = 0.03112$）も有意**と検出され、CLD は `A="ab", B="a", C="b", D="b"` となりました。
+
+---
+
+# 発展課題5【Wow体験②：対応あり3群の Friedman 検定と多重比較の保守性（`exercise2.tsv`）】
+
+**課題内容**：同一の被験者5名に対して薬剤投与前（`before`）・1週後（`after01`）・2週後（`after02`）の収縮期血圧グレード（順序尺度）を測定したデータ（`exercise2.tsv`）に対し、Friedman検定およびスタック変換後の対応あり総当たりWilcoxon符号順位検定（Holm補正）を実行し、全体検定と多重比較の結果の違いを考察しなさい。
+
+```{r}
+exercise2 <- read.delim("exercise2.tsv", stringsAsFactors = TRUE)
+exercise2
+
+# (1) Friedman検定（行列 as.matrix() に変換して渡す）
+friedman.test(as.matrix(exercise2))
+
+# (2) ワイド形式をスタック形式に変換して対応あり多重比較（Holm補正）
+StackedData <- stack(exercise2[, c("before", "after01", "after02")])
+names(StackedData) <- c("Grade", "Time")
+pairwise.wilcox.test(StackedData$Grade, StackedData$Time,
+                     paired = TRUE, p.adj = "holm")
+
+# (3) 参考：Holm補正なしで個別に比較した場合
+wilcox.test(exercise2$before, exercise2$after01, paired = TRUE)
+wilcox.test(exercise2$after01, exercise2$after02, paired = TRUE)
+wilcox.test(exercise2$before, exercise2$after02, paired = TRUE)
+
+boxplot(Grade ~ Time, data = StackedData,
+        main = "発展課題5: 薬剤投与前後の血圧グレード推移 (n=5)",
+        xlab = "測定時点 (Time)", ylab = "血圧グレード (Grade)",
+        col = c("#fee2e2", "#fef3c7", "#dcfce7"))
+```
+
+### 【発展課題5の考察ポイント】
+- **Friedman検定**では $\chi^2 = 10, df = 2, p = 0.006738$（1%水準で有意！）となり、5名全員が一貫して `before > after01 > after02` と低下しているため、時点間で差があることが強く示されます。
+- しかし、3ペア総当たりの **Holm補正付き対応ありWilcoxon符号順位検定** では、$n=5$ という小標本かつ同順位（タイ）補正＋Holm補正（最大 $\times 3$ 倍）が重なるため、全ペア **$p = 0.11$（非有意）** となります（補正なしの個別比較では $p = 0.0369 \sim 0.0477$）。
+- このように**「全体検定は有意だが、小標本の多重比較では個別ペアの有意差が検出しきれない」**現象は実際の生物実験でも頻繁に起こります。その場合、無理に「有意差あり」と断定せず、「全体として有意な変動が認められ、時間経過に伴い低下する傾向が見られた（個別ペアは標本サイズ $n=5$ の制約からHolm補正後 $p=0.11$）」と科学的に誠実に記述することが重要です。
+
+---
+
+# （付録）授業内練習1・練習3のRコードまとめ
+
+```{r}
+# 練習1: 対応なし2群の順序尺度（Wilcoxon順位和検定 = Mann-Whitney U検定）
+exercise1 <- read.delim("exercise1.tsv", stringsAsFactors = TRUE)
+wilcox.test(exercise1$Grade ~ exercise1$Yaku) # W = 24, p = 0.01812
+
+# 練習3: 対応なし3群の順序尺度（Kruskal-Wallis検定 + Holm補正多重比較）
+exercise3 <- read.delim("exercise3.tsv", stringsAsFactors = TRUE)
+kruskal.test(exercise3$Grade ~ exercise3$Yaku) # chi-squared = 8.8914, df = 2, p = 0.01173
+pairwise.wilcox.test(exercise3$Grade, exercise3$Yaku, p.adj = "holm")
+```

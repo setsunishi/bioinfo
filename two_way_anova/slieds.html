@@ -813,11 +813,92 @@ Residuals       16  22.80    1.43</code></div>
       </div>
     </div>
 
-    <!-- Slide 7: 3 Visual Patterns of Interaction Plots -->
+    <!-- Slide 7 (NEW): Mathematical Formalization of Interaction (0,0)-(1,0)-(0,1)-(1,1) -->
     <div class="slide">
       <div class="slide-header">
         <div class="slide-title-wrap">
-          <span class="badge badge-theory">理論の核心 ②</span>
+          <span class="badge badge-theory">理論の核心 ②（数理定式化）</span>
+          <h2 class="slide-title">交互作用の数理的定義：$(1,1)$ が「$(1,0)$ と $(0,1)$ の和」からズレる量</h2>
+        </div>
+        <span class="slide-subtitle">2元配置ANOVAを数式で表すと、「交互作用 $\gamma$ ＝ 純粋な足し算（加法モデル）からのズレ」であることが一目でわかる！</span>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card primary">
+            <h3>1. 2元配置ANOVAの線形モデル（定式化）</h3>
+            <p style="font-size: 0.83rem; color: #475569; margin-bottom: 4px;">一般形：$Y_{ijk} = \mu + \alpha_i + \beta_j + (\alpha\beta)_{ij} + \varepsilon_{ijk}$<br>2水準 $A \in \{0,1\},\, B \in \{0,1\}$ で基準 $(0,0)$ から書くと（Rの <code>Y ~ A + B + A:B</code>）：</p>
+            <div class="formula-box" style="margin: 4px 0 8px 0; padding: 6px 10px;">
+              $$Y = \mu_{00} + \alpha A + \beta B + \mathbf{\gamma (A \times B)} + \varepsilon$$
+            </div>
+            <table style="font-size: 0.78rem;">
+              <thead>
+                <tr><th>条件 $(A, B)$</th><th>モデルの期待値</th><th>数値例 ($\mu_{00}=10, \alpha=+4, \beta=+3$)</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>$(0, 0)$</strong>（基準）</td><td>$\mu_{00}$</td><td><strong>10</strong>（基準値）</td></tr>
+                <tr><td><strong>$(1, 0)$</strong>（Aのみ）</td><td>$\mu_{00} + \alpha$</td><td>$10 + 4 =$ <strong>14</strong>（A単独 $+4$）</td></tr>
+                <tr><td><strong>$(0, 1)$</strong>（Bのみ）</td><td>$\mu_{00} + \beta$</td><td>$10 + 3 =$ <strong>13</strong>（B単独 $+3$）</td></tr>
+                <tr style="background: #f8fafc;"><td><strong>$(1, 1)$</strong> 和の予測</td><td>$\mu_{00} + \alpha + \beta$</td><td>$10 + 4 + 3 =$ <strong>17</strong>（$\gamma = 0$：平行）</td></tr>
+                <tr style="background: #fffbeb;"><td><strong>$(1, 1)$</strong> 実測値</td><td>$\mu_{00} + \alpha + \beta + \mathbf{\gamma}$</td><td>実測 $23 \implies$ <strong>ズレ $\gamma = +6$（交互作用！）</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card secondary">
+            <h3>2. 「和の予測」からのズレ $\gamma$ と本日の実データ</h3>
+            <div class="svg-box" style="padding: 4px 8px; margin-bottom: 8px;">
+              <svg viewBox="0 0 360 148" width="100%" height="136" xmlns="http://www.w3.org/2000/svg">
+                <!-- Axes -->
+                <line x1="42" y1="124" x2="338" y2="124" stroke="#64748b" stroke-width="1.5"/>
+                <line x1="42" y1="12" x2="42" y2="124" stroke="#64748b" stroke-width="1.5"/>
+                <text x="95" y="139" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#334155">A = 0</text>
+                <text x="245" y="139" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#334155">A = 1</text>
+                <text x="16" y="72" text-anchor="middle" font-size="10" fill="#475569" transform="rotate(-90 16 72)">平均値 Y</text>
+
+                <!-- Line B=0: (0,0)=10 -> (1,0)=14 -->
+                <line x1="95" y1="104" x2="245" y2="82" stroke="#2563eb" stroke-width="2.5"/>
+                <circle cx="95" cy="104" r="4.5" fill="#2563eb"/>
+                <circle cx="245" cy="82" r="4.5" fill="#2563eb"/>
+                <text x="86" y="114" text-anchor="end" font-size="9.5" font-weight="bold" fill="#1e40af">(0,0)=10</text>
+                <text x="253" y="88" font-size="9.5" font-weight="bold" fill="#1e40af">(1,0)=14 (+α)</text>
+
+                <!-- Additive parallel dashed line B=1: (0,1)=13 -> expected (1,1)=17 -->
+                <line x1="95" y1="88" x2="245" y2="66" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5,4"/>
+                <circle cx="95" cy="88" r="4.5" fill="#0d9488"/>
+                <circle cx="245" cy="66" r="4.5" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+                <text x="86" y="84" text-anchor="end" font-size="9.5" font-weight="bold" fill="#0f766e">(0,1)=13 (+β)</text>
+                <text x="253" y="69" font-size="9.2" fill="#475569">和の予測 = 17</text>
+
+                <!-- Actual B=1 synergy: (0,1)=13 -> actual (1,1)=23 -->
+                <line x1="95" y1="88" x2="245" y2="24" stroke="#dc2626" stroke-width="2.5"/>
+                <circle cx="245" cy="24" r="5" fill="#dc2626"/>
+                <text x="253" y="27" font-size="9.8" font-weight="bold" fill="#dc2626">実測 (1,1)=23</text>
+
+                <!-- Vertical deviation arrow gamma -->
+                <line x1="235" y1="64" x2="235" y2="28" stroke="#d97706" stroke-width="2.5"/>
+                <polygon points="231,31 235,23 239,31" fill="#d97706"/>
+                <polygon points="231,61 235,69 239,61" fill="#d97706"/>
+                <rect x="130" y="34" width="98" height="22" rx="4" fill="#fef3c7" stroke="#f59e0b"/>
+                <text x="179" y="49" text-anchor="middle" font-size="10" font-weight="bold" fill="#b45309">ズレ γ = +6！</text>
+              </svg>
+            </div>
+            <ul style="font-size: 0.81rem;">
+              <li><strong>課題1（土壌×肥料）</strong>：<code>SoilA×N100</code>(14.57)に対し、<code>SoilB</code>(+1.77)・<code>N400</code>(+3.93)の和の予測は <strong>20.27 kg</strong>。実測 <code>SoilB×N400</code> は <strong>24.67 kg</strong> $\implies$ <strong>$\gamma = +4.40\text{ kg}$</strong>（相乗効果！）</li>
+              <li><strong>発展4（チキン 味×衣）</strong>：<code>普通×普通</code>(74.33)に対し、<code>辛口</code>(&minus;1.67)・<code>クリスピー</code>(&minus;3.33)の和の予測は <strong>69.33点</strong>。実測 <code>辛口×クリスピー</code> は <strong>79.67点</strong> $\implies$ <strong>$\gamma = +10.33\text{点}$</strong> の大逆転！</li>
+            </ul>
+          </div>
+        </div>
+        <div class="takeaway">
+          <span class="takeaway-icon">📐</span>
+          <span>交互作用の検定とは、<strong>「基準からの増減の足し算 $\mu_{00} + \alpha + \beta$ と実測値 $\mu_{11}$ のズレ $\gamma$ が、誤差を超えて0でないか（$H_0: \gamma = 0$）」</strong>を調べる $F$検定です！</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 8: 3 Visual Patterns of Interaction Plots -->
+    <div class="slide">
+      <div class="slide-header">
+        <div class="slide-title-wrap">
+          <span class="badge badge-theory">理論の核心 ③</span>
           <h2 class="slide-title">視覚で一発理解！ 交互作用プロット（折れ線グラフ）の3パターン</h2>
         </div>
         <span class="slide-subtitle">「折れ線が平行なら交互作用なし」「非平行（扇状）や交差（X字）なら交互作用あり！」</span>

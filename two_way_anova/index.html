@@ -485,7 +485,7 @@
           📝 インタラクティブWeb課題を開く ↗
         </a>
         <a href="slides.html" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
-          📊 講義スライドを開く (全32枚) ↗
+          📊 講義スライドを開く (全33枚) ↗
         </a>
         <a href="lecture10_data.zip" download class="btn btn-secondary">
           📦 演習データを一括ダウンロード (.zip)
@@ -654,6 +654,32 @@
           <p style="font-size: 0.88rem; color: #475569;">
             ・1つの条件組み合わせにデータが1つしかない場合（練習3）や、同一被験者・パネリストが全条件を測定した反復測定（練習4・発展5）では、<strong><code>aov(Y ~ A + B)</code>（プラス記号）</strong>を使って第2要因（温度や個人差）の変動を分離します。
           </p>
+        </div>
+      </div>
+
+      <!-- Interaction Mathematical Formalization Card -->
+      <div class="card" style="margin-top: 20px; border-left: 5px solid var(--accent); background: linear-gradient(180deg, #fffbeb 0%, #ffffff 70px);">
+        <h3 style="font-size: 1.08rem; font-weight: 800; color: var(--primary); margin-bottom: 8px;">📐 交互作用の数理的定式化：なぜ「$(1,1)$ が $(1,0)$ と $(0,1)$ の和からズレる」と交互作用なのか？</h3>
+        <p style="font-size: 0.9rem; color: #334155; margin-bottom: 10px;">
+          2元配置分散分析を数式で表すと（一般形 $Y_{ijk} = \mu + \alpha_i + \beta_j + (\alpha\beta)_{ij} + \varepsilon_{ijk}$）、2水準の要因 $A \in \{0, 1\},\, B \in \{0, 1\}$ では基準 $(0, 0)$ から次のように書けます（Rの <code>aov(Y ~ A + B + A:B)</code> ＝ <code>aov(Y ~ A * B)</code> に対応）：
+        </p>
+        <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 14px; text-align: center; margin-bottom: 12px;">
+          $$Y = \mu_{00} + \alpha A + \beta B + \mathbf{\gamma (A \times B)} + \varepsilon$$
+        </div>
+        <div class="grid-2" style="gap: 14px;">
+          <div style="font-size: 0.86rem; color: #334155;">
+            <strong>4条件 $(A, B)$ の期待値と「足し算（和）」からのズレ：</strong><br>
+            ・$(0, 0)$（基準）：$\mu_{00}$<br>
+            ・$(1, 0)$（A単独）：$\mu_{00} + \alpha$（基準からの変化 $\Delta_{10} = \alpha$）<br>
+            ・$(0, 1)$（B単独）：$\mu_{00} + \beta$（基準からの変化 $\Delta_{01} = \beta$）<br>
+            ・<strong>$(1, 1)$（和の予測）</strong>：交互作用がなければ $\mu_{00} + \alpha + \beta$（折れ線は<strong>平行</strong>）<br>
+            ・<strong>$(1, 1)$（実測値）</strong>：$\mu_{00} + \alpha + \beta + \mathbf{\gamma}$ $\implies$ <strong>和の予測からのズレ $\gamma = \Delta_{11} - (\Delta_{10} + \Delta_{01})$ が交互作用！</strong>
+          </div>
+          <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 0.85rem; color: #334155;">
+            <strong>💡 本日の実データで確かめる「和からのズレ $\gamma$」：</strong><br>
+            ・<strong>課題1（土壌×肥料）</strong>：基準 <code>SoilA×N100</code>（$14.57$）に対し <code>SoilB</code>（$+1.77$）・<code>N400</code>（$+3.93$）の和の予測は <strong>$20.27\text{ kg}$</strong>。実測 <code>SoilB×N400</code> は <strong>$24.67\text{ kg}$</strong> $\implies$ <strong>$\gamma = +4.40\text{ kg}$</strong>（相乗効果）！<br>
+            ・<strong>発展4（チキン 味×衣）</strong>：基準 <code>普通×普通</code>（$74.33$）に対し <code>辛口</code>（$-1.67$）・<code>クリスピー</code>（$-3.33$）の和の予測は <strong>$69.33\text{点}$</strong>。実測 <code>辛口×クリスピー</code> は <strong>$79.67\text{点}$</strong> $\implies$ <strong>$\gamma = +10.33\text{点}$</strong>（クロスオーバー大逆転）！
+          </div>
         </div>
       </div>
 
@@ -940,7 +966,7 @@ plot(cld(res2_k3_2))</code></div>
           <span class="download-icon">🌐</span>
           <div>
             <div>講義スライド (Web版) ↗</div>
-            <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 400;">新しいタブで全画面プレゼン閲覧（全32枚）</div>
+            <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 400;">新しいタブで全画面プレゼン閲覧（全33枚）</div>
           </div>
         </a>
         <a href="slides.md" download class="download-item">

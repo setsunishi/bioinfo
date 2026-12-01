@@ -18,7 +18,7 @@ output: powerpoint_presentation
   - **繰り返しあり（`Y ~ A * B`）**：交互作用が有意なら全組み合わせ（$a \times b$ 群）を展開して比較、非有意なら有意な主効果ごとに比較
   - **繰り返しなし / 対応あり反復測定（`Y ~ A + B`）**：個体差（ブロック要因）を分離して検出力を高める
 - **4. 2つの「発見（Wow!）」体験で多要因解析の本質を体感する**
-  - 【発見①】1要因ずつ見ると差がないのに、組み合わせると有意差が現れる**「クロスオーバー（逆転）交互作用」**（課題3）
+  - 【発見①】1要因ずつ見ると差がないのに、組み合わせると有意差が現れる**「クロスオーバー（逆転）交互作用」**（発展課題4）
   - 【発見②】評価者の個人差（`Panel`）を分離することで残差ノイズが半減し、隠れていた有意差が検出される**「多群の統計的ノイズキャンセリング」**（発展課題5）
 
 # 生物統計・仮説検定ロードマップ（全5回）
@@ -32,7 +32,7 @@ output: powerpoint_presentation
 - **第8回：独立2群の検定（対応なし）**
   - 異なる2群の比較（Student vs Welch）
 - **第9回（前回）：1元配置分散分析と多重比較**
-  - **1つの要因**で分けられた3群以上の比較（ANOVA・Tukey・Holm・Dunnett・CLD）
+  - **1つの要因**で分けられた3群以上の比較（ANOVA・Tukey・Holm・Dunnett・CLD：Compact Letter Display）
 :::
 ::: {.column width="50%"}
 - **👉 第10回（本日）：2元配置分散分析（2-way ANOVA）**
@@ -193,7 +193,34 @@ $$S_T = S_A + S_B + S_{A \times B} + S_R, \qquad (N - 1) = (a - 1) + (b - 1) + (
 :::
 :::
 
-# 【実践 Step 0】2元配置のデータ形式：「2次元表」から「R用スタック形式（3列）」へ
+# 【実践 Step 0】RStudioの準備（ZIP一括DL・`.Rproj`起動・TSV読み込み）
+
+### まず `lecture10_data.zip` を展開して `lecture10.Rproj` を開こう！
+
+::: columns
+::: {.column width="50%"}
+### Step 0-1：ZIP一括DL・展開とRStudio起動
+1. 第10回Webページのダウンロード欄から **`lecture10_data.zip`**（1ファイルのみ）をダウンロードして**展開（解凍）**する：
+   - 同梱内容（全10点）：練習用4点（`renshu1.csv`, `renshu2.tsv`, `renshu3.tsv`, `renshu4.tsv`）、課題用4点（**`kadai1.tsv`, `kadai2.tsv`, `kadai3.tsv`, `kadai3_2.tsv`**）、`ひな型.Rmd`、**`lecture10.Rproj`**
+2. 展開したフォルダ内の **`lecture10.Rproj`** をダブルクリックしてRStudioを開く（作業ディレクトリが自動設定されます！）。
+   - ※ 手動設定する場合は `Session` $\rightarrow$ `Set Working Directory` $\rightarrow$ `Choose Directory...` で展開先フォルダを選択。
+   - 💡 WindowsでZIPを展開せず中を開くと `cannot open file` エラーになります。必ず右クリック→「すべて展開」してから開きましょう！
+:::
+::: {.column width="50%"}
+### Step 0-2：TSVファイルの読み込みと注意点
+- 本日のデータは **`.tsv`（TSV: Tab-Separated Values、タブ区切りテキスト）**が中心！ `read.csv()`（CSV: Comma-Separated Values、カンマ区切り用）ではなく **`read.delim()`** を使う：
+```r
+kadai1 <- read.delim("kadai1.tsv", stringsAsFactors = TRUE)
+# 日本語を含むファイルは fileEncoding = "utf8" を付ける
+kadai2 <- read.delim("kadai2.tsv", stringsAsFactors = TRUE,
+                     fileEncoding = "utf8")
+```
+- **数値だけの因子列**（例：濃度 `0.5, 1, 2`）は `as.factor()` で因子に変換する！
+- **Macでのグラフ日本語文字化け対策**：`plot()` の直前に `par(family = "HiraKakuProN-W6")` を実行する。
+:::
+:::
+
+# 【実践 Step 0（補足）】2元配置のデータ形式：「2次元表」から「R用スタック形式（3列）」へ
 
 ### 実験ノートのクロス表（ワイド形式）を「要因A列・要因B列・測定値Y列」のスタック形式に変換して読み込む！
 

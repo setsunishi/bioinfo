@@ -388,6 +388,45 @@
       font-size: 1.4rem;
       color: var(--primary-light);
     }
+    .download-zip-featured {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, #eff6ff 0%, #f0fdfa 100%);
+      border: 2px solid var(--primary-light);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+    }
+    .download-zip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary);
+      color: #ffffff;
+      padding: 12px 22px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-decoration: none;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(30, 58, 138, 0.25);
+      transition: all 0.2s;
+    }
+    .download-zip-btn:hover {
+      background: var(--primary-light);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.3);
+    }
+    .download-sub-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
 
     /* Workflow Steps */
     .step-badge {
@@ -448,8 +487,8 @@
         <a href="slides.html" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
           📊 講義スライドを開く (全32枚) ↗
         </a>
-        <a href="#downloads" class="btn btn-secondary">
-          📥 演習データをダウンロード
+        <a href="lecture10_data.zip" download class="btn btn-secondary">
+          📦 演習データを一括ダウンロード (.zip)
         </a>
       </div>
     </div>
@@ -506,7 +545,7 @@
         ・<strong>授業内練習（提出不要）</strong>：<code>renshu1.csv</code>（植物種×肥料：交互作用なし）、<code>renshu2.tsv</code>（薬品×濃度：交互作用あり・6群展開）、<code>renshu3.tsv</code>（温度＋触媒：繰り返しなし）、<code>renshu4.tsv</code>（血圧の経時変化：対応あり反復測定）の4つは講義スライド内のハンズオン練習用です。<br>
         ・<strong>本日の提出課題（全5問・100点満点＋総合考察）</strong>：<br>
         　① <strong>課題1（20点）</strong>：作物収量データ（<code>kadai1.tsv</code>：土壌2種×肥料4段階）の2元配置分散分析（主効果と相乗的交互作用の検定）<br>
-        　② <strong>課題2（20点）</strong>：課題1で交互作用が有意となったため、全8試験区を1次元に展開（<code>SoilFert</code>）して行うTukey-Kramer多重比較とCLD<br>
+        　② <strong>課題2（20点）</strong>：課題1で交互作用が有意となったため、全8試験区を1次元に展開（<code>SoilFert</code>）して行うTukey-Kramer多重比較とCLD（Compact Letter Display：アルファベット表記）<br>
         　③ <strong>課題3（20点）</strong>：ミネラルウォーター評定（<code>kadai2.tsv</code>：温度2種×銘柄3種）の2元配置ANOVA（交互作用なし）と主効果ごとの多重比較<br>
         　④ <strong>発展課題4（20点）</strong>：フライドチキン試食データ（<code>kadai3.tsv</code>：味2種×衣2種、独立60人）における「主効果が消えるクロスオーバー交互作用」と4群展開の多重比較<br>
         　⑤ <strong>発展課題5（20点）</strong>：同一パネリスト15名が4種類を試食した反復測定データ（<code>kadai3_2.tsv</code>：<code>Score ~ AjiKoromo + Panel</code>）による個人差ノイズの分離と検出力向上の検証<br>
@@ -524,10 +563,10 @@
         </div>
         <div class="card">
           <h3 style="font-size: 1.02rem; font-weight: 700; margin-bottom: 8px;">
-            <span class="step-badge">2</span>データをDLして作業ディレクトリを設定
+            <span class="step-badge">2</span>ZIPを一括DL・展開してRStudioを起動
           </h3>
           <p style="font-size: 0.9rem; color: #475569;">
-            下の<a href="#downloads" style="color: var(--primary-light); font-weight: 600;">ダウンロード欄</a>から <code>kadai1.tsv</code>, <code>kadai2.tsv</code>, <code>kadai3.tsv</code>, <code>kadai3_2.tsv</code> を保存し、RStudioの <code>Session</code> &rarr; <code>Set Working Directory</code> &rarr; <code>Choose Directory...</code> で保存先フォルダを指定します。
+            下の<a href="#downloads" style="color: var(--primary-light); font-weight: 600;">ダウンロード欄</a>から <a href="lecture10_data.zip" download style="color: var(--primary-light); font-weight: 700;"><code>lecture10_data.zip</code></a> を保存して展開（解凍）し、中の <code>lecture10.Rproj</code> をダブルクリックしてRStudioを開きます（作業ディレクトリが自動設定されます）。※手動設定する場合は <code>Session</code> &rarr; <code>Set Working Directory</code> &rarr; <code>Choose Directory...</code> で展開先フォルダを指定します。
           </p>
         </div>
         <div class="card">
@@ -805,9 +844,27 @@ plot(cld(res2_k3_2))</code></div>
     <section id="downloads">
       <div class="section-header">
         <h2 class="section-title">📥 演習資料・データダウンロード</h2>
-        <span class="section-subtitle">演習に必要なすべてのファイルをここで取得</span>
+        <span class="section-subtitle">まずは下のZIPを1つだけダウンロードして展開してください</span>
       </div>
 
+      <!-- Featured All-in-One ZIP Download -->
+      <div class="download-zip-featured">
+        <div style="flex: 1; min-width: 260px;">
+          <div style="display: inline-block; background: var(--primary); color: #fff; font-size: 0.72rem; font-weight: 800; padding: 2px 9px; border-radius: 9999px; margin-bottom: 6px;">推奨・一括ダウンロード</div>
+          <div style="font-size: 1.15rem; font-weight: 800; color: var(--primary); margin-bottom: 4px;">📦 第10回 演習データ一式（<code>lecture10_data.zip</code> / 約11KB）</div>
+          <p style="font-size: 0.86rem; color: #334155; margin-bottom: 6px;">
+            <strong>収録ファイル（全10点）</strong>：<code>kadai1.tsv</code>、<code>kadai2.tsv</code>、<code>kadai3.tsv</code>、<code>kadai3_2.tsv</code>、<code>renshu1.csv</code>、<code>renshu2.tsv</code>、<code>renshu3.tsv</code>、<code>renshu4.tsv</code>、<code>ひな型.Rmd</code>、<strong><code>lecture10.Rproj</code></strong>
+          </p>
+          <p style="font-size: 0.82rem; color: #475569;">
+            💡 Windowsは右クリック →「すべて展開」、Macはダブルクリックで解凍した後、フォルダ内の <strong><code>lecture10.Rproj</code></strong> をダブルクリックすると、作業ディレクトリが自動設定された状態でRStudioが開きます。
+          </p>
+        </div>
+        <a href="lecture10_data.zip" download class="download-zip-btn">
+          📥 一括ダウンロード (.zip)
+        </a>
+      </div>
+
+      <div class="download-sub-label">個別ファイル・講義スライド・Web課題（個別取得・予備リンク）</div>
       <div class="download-list">
         <a href="kadai/kadai1.tsv" download class="download-item">
           <span class="download-icon">🌾</span>
@@ -837,13 +894,6 @@ plot(cld(res2_k3_2))</code></div>
             <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 400;">発展課題5：チキン4種×同一パネリスト15名（反復測定）</div>
           </div>
         </a>
-        <a href="ひな型.Rmd" download class="download-item">
-          <span class="download-icon">📄</span>
-          <div>
-            <div>ひな型.Rmd</div>
-            <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 400;">RStudio学習補助用 R Markdown ひな型</div>
-          </div>
-        </a>
         <a href="kadai/renshu1.csv" download class="download-item">
           <span class="download-icon">🌱</span>
           <div>
@@ -861,10 +911,94 @@ plot(cld(res2_k3_2))</code></div>
         <a href="kadai/renshu3.tsv" download class="download-item">
           <span class="download-icon">🔥</span>
           <div>
-            <div>renshu3.tsv / renshu4.tsv</div>
-            <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 400;">授業内練習3（温度＋触媒）※<a href="kadai/renshu4.tsv" download style="color: var(--primary-light);">renshu4.tsvはこちら</a></div>
+            <div>renshu3.tsv</div>
+            <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 400;">授業内練習3：温度4段階＋触媒3段階（繰り返しなし・提出不要）</div>
           </div>
         </a>
+        <a href="kadai/renshu4.tsv" download class="download-item">
+          <span class="download-icon">🩺</span>
+          <div>
+            <div>renshu4.tsv</div>
+            <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 400;">授業内練習4：血圧の経時変化（対応あり反復測定・提出不要）</div>
+          </div>
+        </a>
+        <a href="ひな型.Rmd" download class="download-item">
+          <span class="download-icon">📝</span>
+          <div>
+            <div>ひな型.Rmd</div>
+            <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 400;">RStudio学習補助用 R Markdown ひな型</div>
+          </div>
+        </a>
+        <a href="生物情報処理演習_検定4_改善版スライド.pptx" download class="download-item">
+          <span class="download-icon">📽️</span>
+          <div>
+            <div>講義スライド (.pptx)</div>
+            <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 400;">PowerPoint版スライド</div>
+          </div>
+        </a>
+        <a href="slides.html" target="_blank" rel="noopener noreferrer" class="download-item">
+          <span class="download-icon">🌐</span>
+          <div>
+            <div>講義スライド (Web版) ↗</div>
+            <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 400;">新しいタブで全画面プレゼン閲覧（全32枚）</div>
+          </div>
+        </a>
+        <a href="slides.md" download class="download-item">
+          <span class="download-icon">📄</span>
+          <div>
+            <div>slides.md</div>
+            <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 400;">講義スライド Markdown原稿</div>
+          </div>
+        </a>
+        <a href="kadai10_interactive.html" target="_blank" rel="noopener noreferrer" class="download-item" style="border-color: #14b8a6; background: #f0fdfa;">
+          <span class="download-icon" style="color: #0d9488;">⚡</span>
+          <div>
+            <div style="color: #0d9488;">インタラクティブWeb課題 ↗</div>
+            <div style="font-size: 0.78rem; color: #0d9488; font-weight: 400;">新しいタブで回答・即時採点・提出用HTML出力</div>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- FAQ & Troubleshooting -->
+    <section>
+      <div class="section-header">
+        <h2 class="section-title">❓ よくある質問とトラブルシューティング</h2>
+        <span class="section-subtitle">エラーや警告が出たときはここを確認</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="font-size: 0.95rem; font-weight: 700; color: #dc2626; margin-bottom: 6px;">⚠️ <code>cannot open file 'kadai1.tsv'</code> エラー</h3>
+          <p style="font-size: 0.88rem; color: #475569;">
+            <code>lecture10_data.zip</code> を<strong>展開（解凍）せず</strong>に中を開いているか、作業ディレクトリが一致していません。<br>
+            ZIPを必ず展開した上で、フォルダ内の <code>lecture10.Rproj</code> からRStudioを起動するか、<code>Session</code> &rarr; <code>Set Working Directory</code> &rarr; <code>Choose Directory...</code> で展開先フォルダを選択してください。
+          </p>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size: 0.95rem; font-weight: 700; color: #dc2626; margin-bottom: 6px;">⚠️ <code>read.csv("kadai1.tsv")</code> で1列に潰れてしまう</h3>
+          <p style="font-size: 0.88rem; color: #475569;">
+            <code>.tsv</code> はカンマ区切りではなく<strong>タブ区切り（TSV: Tab-Separated Values）</strong>のテキストファイルです。<br>
+            <code>read.delim("kadai1.tsv", stringsAsFactors = TRUE)</code> を使用してください（日本語を含む <code>kadai2.tsv</code>・<code>kadai3.tsv</code>・<code>kadai3_2.tsv</code> には <code>fileEncoding = "utf8"</code> も指定）。
+          </p>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size: 0.95rem; font-weight: 700; color: #dc2626; margin-bottom: 6px;">⚠️ 数値の水準（濃度 <code>0.5, 1, 2</code>）で自由度が <code>1</code> になる</h3>
+          <p style="font-size: 0.88rem; color: #475569;">
+            数字だけの列は <code>stringsAsFactors = TRUE</code> を指定しても連続変数（<code>numeric</code>）のままになります。<br>
+            <code>renshu2$Nodo &lt;- as.factor(renshu2$Nodo)</code> を実行して因子（<code>factor</code>）に変換してから <code>aov()</code> を実行してください。
+          </p>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size: 0.95rem; font-weight: 700; color: #dc2626; margin-bottom: 6px;">⚠️ グラフの日本語が豆腐（□□□）に文字化けする（Mac）</h3>
+          <p style="font-size: 0.88rem; color: #475569;">
+            Mac版のR標準グラフでは日本語フォントが指定されていないため文字化けします。<br>
+            <code>plot()</code> の直前に <code>par(family = "HiraKakuProN-W6")</code> を実行してください（Windowsでは不要です）。
+          </p>
+        </div>
       </div>
     </section>
 

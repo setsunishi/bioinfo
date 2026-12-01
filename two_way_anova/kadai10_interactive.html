@@ -353,11 +353,16 @@
         さらに、同一パネリスト15名が4種類の試作品を食べ比べた反復測定データを用いて、<strong>評価者の個人差（<code>Panel</code>）を分離することによる検出力の向上</strong>を検証します。
       </p>
       <div class="callout">
-        <strong>📥 課題用データセット（クリックでダウンロードし、RStudioの作業ディレクトリに配置してください）：</strong><br>
-        ・<a href="kadai/kadai1.tsv" download style="color: #1e40af; font-weight: 700;"><code>kadai1.tsv</code></a>: 土壌2種（<code>SoilA, SoilB</code>）× 肥料4段階（<code>N100〜N400</code>）の作物収量データ（課題1・課題2で使用）<br>
-        ・<a href="kadai/kadai2.tsv" download style="color: #1e40af; font-weight: 700;"><code>kadai2.tsv</code></a>: 温度2種（<code>冷蔵庫, 常温</code>）× 銘柄3種（<code>イカアン, ビビッテル, ボスビック</code>）の水おいしさ評定データ（課題3で使用）<br>
-        ・<a href="kadai/kadai3.tsv" download style="color: #1e40af; font-weight: 700;"><code>kadai3.tsv</code></a>: フライドチキンの味2種 × 衣2種（独立な60人が試食：発展課題4で使用）<br>
-        ・<a href="kadai/kadai3_2.tsv" download style="color: #1e40af; font-weight: 700;"><code>kadai3_2.tsv</code></a>: フライドチキン4種 × 同一パネリスト15名（反復測定：発展課題5で使用）<br>
+        <strong>📥 演習データセット一括ダウンロード（推奨）：</strong><br>
+        <div style="margin: 8px 0 10px 0;">
+          <a href="lecture10_data.zip" download style="display: inline-flex; align-items: center; gap: 6px; background: #1e3a8a; color: #ffffff; padding: 8px 16px; border-radius: 7px; font-weight: 700; text-decoration: none; font-size: 0.9rem;">📦 lecture10_data.zip を一括ダウンロード（約11KB）</a>
+          <span style="display: block; font-size: 0.82rem; color: #475569; margin-top: 5px;">
+            ※ 展開（解凍）後、中の <code>lecture10.Rproj</code> をダブルクリックしてRStudioを開くと作業ディレクトリが自動設定されます（課題用TSV 4点＋練習用4点＋<code>ひな型.Rmd</code>＋<code>lecture10.Rproj</code> 同梱）。
+          </span>
+        </div>
+        <span style="font-size: 0.84rem; color: #475569;">
+          個別DL（予備）：<a href="kadai/kadai1.tsv" download style="color: #1e40af; font-weight: 700;"><code>kadai1.tsv</code></a>（課題1・2） / <a href="kadai/kadai2.tsv" download style="color: #1e40af; font-weight: 700;"><code>kadai2.tsv</code></a>（課題3） / <a href="kadai/kadai3.tsv" download style="color: #1e40af; font-weight: 700;"><code>kadai3.tsv</code></a>（発展4） / <a href="kadai/kadai3_2.tsv" download style="color: #1e40af; font-weight: 700;"><code>kadai3_2.tsv</code></a>（発展5）
+        </span><br>
         ・<strong>提出方法</strong>：以下の<strong>課題1〜3・発展課題4〜5（各20点×5＝100点満点）および総合考察</strong>を入力し、最下部の<strong>「📥 提出用レポートHTMLを書き出す」</strong>ボタンでダウンロードされたHTMLファイルを提出してください。
       </div>
     </div>
@@ -420,7 +425,7 @@ summary(aov(Yield ~ Soil * Fertilizer, data = kadai1))</code></div>
         <span class="badge badge-primary">多重比較（20点）</span>
       </div>
       <p style="font-size: 0.92rem; color: var(--text-muted);">
-        課題1で交互作用が有意となったため、<code>Soil</code> と <code>Fertilizer</code> を連結した8試験区（<code>SoilFert</code>）を作成し、Tukey-Kramer多重比較と <code>cld()</code> によるアルファベット表記を行ってください。
+        課題1で交互作用が有意となったため、<code>Soil</code> と <code>Fertilizer</code> を連結した8試験区（<code>SoilFert</code>）を作成し、Tukey-Kramer多重比較と <code>cld()</code> によるCLD（Compact Letter Display：アルファベット表記）を行ってください。
       </p>
       <div class="code-box"><button class="copy-btn" onclick="copyCode(this)">📋 コピー</button><code># SoilとFertilizerをつなげて8試験区の因子 SoilFert を作成
 kadai1$SoilFert &lt;- as.factor(paste(kadai1$Soil, kadai1$Fertilizer, sep = ""))

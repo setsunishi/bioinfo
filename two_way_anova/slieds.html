@@ -683,7 +683,7 @@
       <div class="slide-body">
         <div class="takeaway">
           <span class="takeaway-icon">🗺️</span>
-          <span>第9回で学んだ「変動の分割」と「<code>multcomp</code> によるCLD表記（<code>a, b, c</code>）」が、本日の2元配置分散分析でもそのまま活躍します！</span>
+          <span>第9回で学んだ「変動の分割」と「<code>multcomp</code> によるCLD（Compact Letter Display：アルファベット表記 <code>a, b, c</code>）」が、本日の2元配置分散分析でもそのまま活躍します！</span>
         </div>
         <div class="grid-2">
           <div class="card">
@@ -1127,16 +1127,16 @@ cld(result2); par(mar = c(5.1, 4.1, 6, 2.1)); plot(cld(result2))</code></div>
       <div class="slide-header">
         <div class="slide-title-wrap">
           <span class="badge badge-practice">実践 Step 0（必読）</span>
-          <h2 class="slide-title">RStudioの準備：TSVファイルの読み込みと日本語グラフの設定</h2>
+          <h2 class="slide-title">RStudioの準備：ZIP一括DL・TSV読み込み・日本語グラフ設定</h2>
         </div>
-        <span class="slide-subtitle">本日のデータは <code>.tsv</code>（タブ区切りテキスト）が中心！ <code>read.delim()</code> を使おう</span>
+        <span class="slide-subtitle">本日のデータは <code>.tsv</code>（TSV: Tab-Separated Values、タブ区切りテキスト）が中心！ <code>read.delim()</code> を使おう</span>
       </div>
       <div class="slide-body">
         <div class="grid-2">
           <div class="card primary">
-            <h3>Step 0-1：データ保存と <code>read.delim()</code></h3>
+            <h3>Step 0-1：ZIP一括DL・展開と <code>read.delim()</code></h3>
             <ol>
-              <li>第10回ページのダウンロード欄からファイルを同じフォルダに保存し、RStudioの <strong><code>Session</code> $\rightarrow$ <code>Set Working Directory</code> $\rightarrow$ <code>Choose Directory...</code></strong> で指定する。</li>
+              <li>第10回ページのダウンロード欄から <strong><code>lecture10_data.zip</code></strong>（練習4点＋課題4点＋<code>ひな型.Rmd</code>＋<strong><code>lecture10.Rproj</code></strong> 同梱）をダウンロードして<strong>展開（解凍）</strong>し、中の <strong><code>lecture10.Rproj</code></strong> をダブルクリックしてRStudioを開く（作業ディレクトリ自動設定）。</li>
               <li><code>.tsv</code>（タブ区切り）ファイルは <code>read.csv()</code> ではなく <strong><code>read.delim()</code></strong> で読み込む（日本語を含むファイルは <code>fileEncoding = "utf8"</code> を付ける）：</li>
             </ol>
             <div class="code-box"><code>kadai1 <- read.delim("kadai1.tsv", stringsAsFactors = TRUE)
@@ -1153,6 +1153,10 @@ kadai2 <- read.delim("kadai2.tsv", stringsAsFactors = TRUE,
             </ul>
             <div class="code-box"><code>par(family = "HiraKakuProN-W6") # Mac用</code></div>
           </div>
+        </div>
+        <div class="takeaway">
+          <span class="takeaway-icon">💡</span>
+          <span>WindowsはZIPを右クリック→「すべて展開」せずに開くと <code>cannot open file 'kadai1.tsv'</code> エラーになります。必ず展開してから <code>lecture10.Rproj</code> を開きましょう！</span>
         </div>
       </div>
     </div>

@@ -208,7 +208,7 @@ plot(cld(result2_k1), col = c(rep("#dbeafe", 4), rep("#ccfbf1", 4)),
      ylab = "Yield (kg)", xlab = "Soil x Fertilizer (SoilFert)")
 ```
 
-### 【課題2のCLDと多重比較の解釈】
+### 【課題2のCLD（Compact Letter Display：アルファベット表記）と多重比較の解釈】
 - 8試験区のCLDは **`SoilAN100 = "a"`、`SoilAN200 = "ab"`、`SoilBN100 = "ab"`、`SoilAN300 = "ac"`、`SoilBN200 = "bc"`、`SoilAN400 = "bc"`、`SoilBN300 = "c"`、`SoilBN400 = "d"`** となりました。
 - `SoilA` では肥料を最小の `N100`（平均 $14.57\text{ kg}$, `"a"`）から最大の `N400`（平均 $18.50\text{ kg}$, `"bc"`）まで4倍に増やしても収量は $+3.93\text{ kg}$（$p = 0.0167$）しか増加せず、`SoilAN200`・`SoilAN300`・`SoilAN400` の間には互いに有意差がありません。
 - 一方、`SoilB` では肥料増量に伴って収量が大きく伸び、特に **`SoilBN400`（平均 $24.67\text{ kg}$）は単独で `"d"`** となり、2番目に高い `SoilBN300`（平均 $20.53\text{ kg}$, `"c"`, $p = 0.0114$）や同じ肥料量の `SoilAN400`（平均 $18.50\text{ kg}$, `"bc"`, $p < 0.001$）を含む**他のすべての試験区よりも有意に高い収量**を達成しています。

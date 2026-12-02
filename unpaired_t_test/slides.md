@@ -625,8 +625,8 @@ t.test(kadai$SW5_35 ~ kadai$Genotype, alternative = "less", var.equal = FALSE)
 :::
 ::: {.column width="50%"}
 ### ⚠️ `cannot open file 'kadai.txt'`
-- **原因**: 作業ディレクトリ（Working Directory）が `kadai.txt` のあるフォルダに合っていない。
-- **対策**: RStudioの `Session` $\rightarrow$ `Set Working Directory` $\rightarrow$ `Choose Directory...` で保存先フォルダを指定する。
+- **原因**: `lecture8_data.zip` を展開せず開いているか、作業ディレクトリ（Working Directory）がずれている。
+- **対策**: ZIPを展開後、フォルダ内の `lecture8.Rproj` からRStudioを開く（または `Session` $\rightarrow$ `Set Working Directory` $\rightarrow$ `Choose Directory...` で展開先フォルダを指定）。
 :::
 :::
 

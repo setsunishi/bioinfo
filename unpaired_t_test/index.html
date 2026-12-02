@@ -353,6 +353,45 @@
       font-size: 1.4rem;
       color: var(--primary-light);
     }
+    .download-zip-featured {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, #eff6ff 0%, #f0fdfa 100%);
+      border: 2px solid var(--primary-light);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+    }
+    .download-zip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary);
+      color: #ffffff;
+      padding: 12px 22px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-decoration: none;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(30, 58, 138, 0.25);
+      transition: all 0.2s;
+    }
+    .download-zip-btn:hover {
+      background: var(--primary-light);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.3);
+    }
+    .download-sub-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
 
     /* Workflow Steps */
     .step-badge {
@@ -413,8 +452,8 @@
         <a href="slides.html" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
           📊 講義スライドを開く (全33枚) ↗
         </a>
-        <a href="#downloads" class="btn btn-secondary">
-          📥 演習データをダウンロード
+        <a href="lecture8_data.zip" download class="btn btn-secondary">
+          📦 演習データを一括ダウンロード (.zip)
         </a>
       </div>
     </div>
@@ -476,10 +515,10 @@
         </div>
         <div class="card">
           <h3 style="font-size: 1.02rem; font-weight: 700; margin-bottom: 8px;">
-            <span class="step-badge">2</span>データをDLしてRStudioで解析
+            <span class="step-badge">2</span>ZIPを一括DL・展開してRStudioで解析
           </h3>
           <p style="font-size: 0.9rem; color: #475569;">
-            下の<a href="#downloads" style="color: var(--primary-light); font-weight: 600;">ダウンロード欄</a>から <code>kadai.txt</code> と <code>kinoko.csv</code> を保存し、RStudioで <code>var.test()</code> と <code>t.test()</code> を実行します。
+            下の<a href="#downloads" style="color: var(--primary-light); font-weight: 600;">ダウンロード欄</a>から <a href="lecture8_data.zip" download style="color: var(--primary-light); font-weight: 700;"><code>lecture8_data.zip</code></a> を保存して展開（解凍）し、中の <code>lecture8.Rproj</code> をダブルクリックしてRStudioを開きます（作業ディレクトリが自動設定されます）。
           </p>
         </div>
         <div class="card">
@@ -623,9 +662,27 @@ t.test(kinoko$Length ~ kinoko$Shamen, alternative = "two.sided", var.equal = FAL
     <section id="downloads">
       <div class="section-header">
         <h2 class="section-title">📥 演習資料・データダウンロード</h2>
-        <span class="section-subtitle">演習に必要なすべてのファイルをここで取得</span>
+        <span class="section-subtitle">まずは下のZIPを1つだけダウンロードして展開してください</span>
       </div>
 
+      <!-- Featured All-in-One ZIP Download -->
+      <div class="download-zip-featured">
+        <div style="flex: 1; min-width: 260px;">
+          <div style="display: inline-block; background: var(--primary); color: #fff; font-size: 0.72rem; font-weight: 800; padding: 2px 9px; border-radius: 9999px; margin-bottom: 6px;">推奨・一括ダウンロード</div>
+          <div style="font-size: 1.15rem; font-weight: 800; color: var(--primary); margin-bottom: 4px;">📦 第8回 演習データ一式（<code>lecture8_data.zip</code> / 約31KB）</div>
+          <p style="font-size: 0.86rem; color: #334155; margin-bottom: 6px;">
+            <strong>収録ファイル（全6点）</strong>：<code>kadai.txt</code>、<code>kinoko.csv</code>、<code>kadai_独立2群の検定.xlsx</code>、<code>kinoko_reidai.xlsx</code>、<code>ひな型.Rmd</code>、<strong><code>lecture8.Rproj</code></strong>
+          </p>
+          <p style="font-size: 0.82rem; color: #475569;">
+            💡 Windowsは右クリック →「すべて展開」、Macはダブルクリックで解凍した後、フォルダ内の <strong><code>lecture8.Rproj</code></strong> をダブルクリックすると、作業ディレクトリが自動設定された状態でRStudioが開きます。
+          </p>
+        </div>
+        <a href="lecture8_data.zip" download class="download-zip-btn">
+          📥 一括ダウンロード (.zip)
+        </a>
+      </div>
+
+      <div class="download-sub-label">個別ファイル・講義スライド・Web課題（個別取得・予備リンク）</div>
       <div class="download-list">
         <a href="kadai/kadai.txt" download class="download-item">
           <span class="download-icon">📊</span>
@@ -711,8 +768,8 @@ t.test(kinoko$Length ~ kinoko$Shamen, alternative = "two.sided", var.equal = FAL
         <div class="card">
           <h3 style="font-size: 0.95rem; font-weight: 700; color: #dc2626; margin-bottom: 6px;">⚠️ <code>cannot open file 'kadai.txt'</code> エラー</h3>
           <p style="font-size: 0.88rem; color: #475569;">
-            作業ディレクトリ（Working Directory）が <code>kadai.txt</code> の保存場所と一致していません。<br>
-            RStudio メニューの <code>Session</code> $\rightarrow$ <code>Set Working Directory</code> $\rightarrow$ <code>Choose Directory...</code> で、ダウンロードした <code>kadai.txt</code> があるフォルダを選択してください。
+            <code>lecture8_data.zip</code> を<strong>展開（解凍）せず</strong>に中を開いているか、作業ディレクトリが一致していません。<br>
+            ZIPを必ず展開した上で、フォルダ内の <code>lecture8.Rproj</code> からRStudioを起動するか、<code>Session</code> &rarr; <code>Set Working Directory</code> &rarr; <code>Choose Directory...</code> で展開先フォルダを選択してください。
           </p>
         </div>
       </div>

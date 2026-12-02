@@ -71,6 +71,21 @@
     .btn-primary:hover { background: #1d4ed8; }
     .btn-outline { border: 1px solid var(--border); color: var(--text); background: #f8fafc; }
     .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-zip { border: 1px solid #93c5fd; color: var(--primary); background: #eff6ff; }
+    .btn-zip:hover { background: #dbeafe; border-color: var(--primary); }
+    .zip-banner {
+      background: linear-gradient(135deg, #eff6ff 0%, #f0fdfa 100%);
+      border: 2px solid #2563eb;
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
+    }
     footer {
       text-align: center;
       padding: 32px 20px;
@@ -86,6 +101,18 @@
   </div>
 
   <div class="container">
+    <!-- All-in-One Lectures 7-11 Data ZIP -->
+    <div class="zip-banner">
+      <div style="flex: 1; min-width: 260px;">
+        <span class="badge" style="background: var(--primary); color: #fff;">全5回まとめ一括ダウンロード</span>
+        <h2 style="font-size: 1.18rem; color: var(--primary); margin-bottom: 4px;">📦 第7回〜第11回 演習データ全一式（<code>bioinfo_lectures7_11_data.zip</code> / 約112KB）</h2>
+        <p style="font-size: 0.86rem; color: #334155;">
+          全5回分の解析データ・<code>ひな型.Rmd</code>・各回の <code>.Rproj</code>（計34点）を回別フォルダにまとめて収録。展開後、各回フォルダの <code>.Rproj</code> を開くだけで作業ディレクトリが自動設定されます。
+        </p>
+      </div>
+      <a href="bioinfo_lectures7_11_data.zip" download class="btn btn-primary" style="padding: 12px 22px; white-space: nowrap;">📥 全5回分を一括DL (.zip)</a>
+    </div>
+
     <div class="card active">
       <div>
         <span class="badge badge-open">公開中・第7回</span>
@@ -96,6 +123,7 @@
         <a href="paired_t_test/index.html" class="btn btn-primary">📖 講義ページを開く</a>
         <a href="paired_t_test/kadai7_interactive.html" target="_blank" rel="noopener noreferrer" class="btn btn-outline">📝 Web課題 ↗</a>
         <a href="paired_t_test/slieds.html" target="_blank" rel="noopener noreferrer" class="btn btn-outline">📊 スライド ↗</a>
+        <a href="paired_t_test/lecture7_data.zip" download class="btn btn-zip">📦 データZIP</a>
       </div>
     </div>
 
@@ -109,6 +137,7 @@
         <a href="unpaired_t_test/index.html" class="btn btn-primary">📖 講義ページを開く</a>
         <a href="unpaired_t_test/kadai8_interactive.html" target="_blank" rel="noopener noreferrer" class="btn btn-outline">📝 Web課題 ↗</a>
         <a href="unpaired_t_test/slides.html" target="_blank" rel="noopener noreferrer" class="btn btn-outline">📊 スライド ↗</a>
+        <a href="unpaired_t_test/lecture8_data.zip" download class="btn btn-zip">📦 データZIP</a>
       </div>
     </div>
 
@@ -122,6 +151,7 @@
         <a href="one_way_anova/index.html" class="btn btn-primary">📖 講義ページを開く</a>
         <a href="one_way_anova/kadai9_interactive.html" target="_blank" rel="noopener noreferrer" class="btn btn-outline">📝 Web課題 ↗</a>
         <a href="one_way_anova/slides.html" target="_blank" rel="noopener noreferrer" class="btn btn-outline">📊 スライド ↗</a>
+        <a href="one_way_anova/lecture9_data.zip" download class="btn btn-zip">📦 データZIP</a>
       </div>
     </div>
 
@@ -135,6 +165,7 @@
         <a href="two_way_anova/index.html" class="btn btn-primary">📖 講義ページを開く</a>
         <a href="two_way_anova/kadai10_interactive.html" target="_blank" rel="noopener noreferrer" class="btn btn-outline">📝 Web課題 ↗</a>
         <a href="two_way_anova/slides.html" target="_blank" rel="noopener noreferrer" class="btn btn-outline">📊 スライド ↗</a>
+        <a href="two_way_anova/lecture10_data.zip" download class="btn btn-zip">📦 データZIP</a>
       </div>
     </div>
 
@@ -148,6 +179,7 @@
         <a href="nonparametric_test/index.html" class="btn btn-primary">📖 講義ページを開く</a>
         <a href="nonparametric_test/kadai11_interactive.html" target="_blank" rel="noopener noreferrer" class="btn btn-outline">📝 Web課題 ↗</a>
         <a href="nonparametric_test/slides.html" target="_blank" rel="noopener noreferrer" class="btn btn-outline">📊 スライド ↗</a>
+        <a href="nonparametric_test/lecture11_data.zip" download class="btn btn-zip">📦 データZIP</a>
       </div>
     </div>
   </div>

@@ -509,8 +509,8 @@ cat("逆走している系統番号:", reversed_idx)
 ::: {.column width="50%"}
 ### ⚠️ ファイルが見つからない
 `Error: 'table1.xlsx' does not exist`
-- **原因**: 作業ディレクトリ（Working Directory）がずれている
-- **対策**: `Session` $\rightarrow$ `Set Working Directory` $\rightarrow$ `To Source File Location`
+- **原因**: `lecture7_data.zip` を展開せず開いているか、作業ディレクトリ（Working Directory）がずれている
+- **対策**: ZIPを展開後、フォルダ内の `lecture7.Rproj` からRStudioを開く（または `Session` $\rightarrow$ `Set Working Directory` $\rightarrow$ `Choose Directory...`）
 :::
 ::: {.column width="50%"}
 ### ⚠️ 列名が見つからない

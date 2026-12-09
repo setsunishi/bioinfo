@@ -601,16 +601,59 @@ which(diff_B > 0)</code></div>
       updateProgress();
     }
 
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Invalidate cached score when an objective input/select is edited after validation
+    const questionInputMap = {
+      q1: ['q1-t', 'q1-df', 'q1-p', 'q1-judge'],
+      q2: ['q2-t', 'q2-df', 'q2-p', 'q2-judge'],
+      q3: ['q3-alt', 'q3-p', 'q3-concl'],
+      q4: ['q4-t', 'q4-p'],
+      q5: ['q5-idx']
+    };
+
+    Object.entries(questionInputMap).forEach(([qKey, ids]) => {
+      ids.forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el || typeof el.addEventListener !== 'function') return;
+        const onEdit = () => {
+          if (scores[qKey] !== 0) {
+            scores[qKey] = 0;
+            updateTotalScore();
+          }
+          const fb = document.getElementById(`${qKey}-feedback`);
+          if (fb) fb.style.display = 'none';
+        };
+        el.addEventListener('input', onEdit);
+        el.addEventListener('change', onEdit);
+      });
+    });
+
     // Validation Functions
-    function checkQ1() {
-      const t = parseFloat(document.getElementById('q1-t').value);
-      const df = parseInt(document.getElementById('q1-df').value);
-      const p = parseFloat(document.getElementById('q1-p').value);
+    function checkQ1(silentIfEmpty = false) {
+      const tRaw = document.getElementById('q1-t').value;
+      const dfRaw = document.getElementById('q1-df').value;
+      const pRaw = document.getElementById('q1-p').value;
+      const t = parseFloat(tRaw);
+      const df = parseInt(dfRaw);
+      const p = parseFloat(pRaw);
       const judge = document.getElementById('q1-judge').value;
       const fb = document.getElementById('q1-feedback');
 
       if (isNaN(t) || isNaN(df) || isNaN(p) || !judge) {
-        showFeedback(fb, false, 'すべての項目を入力してください。');
+        scores.q1 = 0;
+        const anyFilled = Boolean(tRaw || dfRaw || pRaw || judge);
+        if (!silentIfEmpty || anyFilled) {
+          showFeedback(fb, false, 'すべての項目を入力してください。');
+        }
+        updateTotalScore();
         return;
       }
 
@@ -629,16 +672,24 @@ which(diff_B > 0)</code></div>
       updateTotalScore();
     }
 
-    function checkQ2() {
-      const t = parseFloat(document.getElementById('q2-t').value);
-      const df = parseInt(document.getElementById('q2-df').value);
-      const pStr = document.getElementById('q2-p').value.toLowerCase();
+    function checkQ2(silentIfEmpty = false) {
+      const tRaw = document.getElementById('q2-t').value;
+      const dfRaw = document.getElementById('q2-df').value;
+      const pRaw = document.getElementById('q2-p').value;
+      const t = parseFloat(tRaw);
+      const df = parseInt(dfRaw);
+      const pStr = pRaw.toLowerCase();
       const p = parseFloat(pStr);
       const judge = document.getElementById('q2-judge').value;
       const fb = document.getElementById('q2-feedback');
 
       if (isNaN(t) || isNaN(df) || isNaN(p) || !judge) {
-        showFeedback(fb, false, 'すべての項目を入力してください。');
+        scores.q2 = 0;
+        const anyFilled = Boolean(tRaw || dfRaw || pRaw || judge);
+        if (!silentIfEmpty || anyFilled) {
+          showFeedback(fb, false, 'すべての項目を入力してください。');
+        }
+        updateTotalScore();
         return;
       }
 
@@ -657,15 +708,21 @@ which(diff_B > 0)</code></div>
       updateTotalScore();
     }
 
-    function checkQ3() {
+    function checkQ3(silentIfEmpty = false) {
       const alt = document.getElementById('q3-alt').value;
-      const pStr = document.getElementById('q3-p').value.toLowerCase();
+      const pRaw = document.getElementById('q3-p').value;
+      const pStr = pRaw.toLowerCase();
       const p = parseFloat(pStr);
       const concl = document.getElementById('q3-concl').value;
       const fb = document.getElementById('q3-feedback');
 
       if (!alt || isNaN(p) || !concl) {
-        showFeedback(fb, false, 'すべての項目を入力してください。');
+        scores.q3 = 0;
+        const anyFilled = Boolean(alt || pRaw || concl);
+        if (!silentIfEmpty || anyFilled) {
+          showFeedback(fb, false, 'すべての項目を入力してください。');
+        }
+        updateTotalScore();
         return;
       }
 
@@ -683,14 +740,21 @@ which(diff_B > 0)</code></div>
       updateTotalScore();
     }
 
-    function checkQ4() {
-      const t = parseFloat(document.getElementById('q4-t').value);
-      const pStr = document.getElementById('q4-p').value.toLowerCase();
+    function checkQ4(silentIfEmpty = false) {
+      const tRaw = document.getElementById('q4-t').value;
+      const pRaw = document.getElementById('q4-p').value;
+      const t = parseFloat(tRaw);
+      const pStr = pRaw.toLowerCase();
       const p = parseFloat(pStr);
       const fb = document.getElementById('q4-feedback');
 
       if (isNaN(t) || isNaN(p)) {
-        showFeedback(fb, false, 't値とp値を入力してください。');
+        scores.q4 = 0;
+        const anyFilled = Boolean(tRaw || pRaw);
+        if (!silentIfEmpty || anyFilled) {
+          showFeedback(fb, false, 't値とp値を入力してください。');
+        }
+        updateTotalScore();
         return;
       }
 
@@ -707,13 +771,17 @@ which(diff_B > 0)</code></div>
       updateTotalScore();
     }
 
-    function checkQ5() {
+    function checkQ5(silentIfEmpty = false) {
       const raw = document.getElementById('q5-idx').value;
       const fb = document.getElementById('q5-feedback');
       const nums = raw.match(/\d+/g);
 
       if (!nums || nums.length < 3) {
-        showFeedback(fb, false, '3つの系統番号を入力してください（例: 8, 11, 28）。');
+        scores.q5 = 0;
+        if (!silentIfEmpty || Boolean(raw.trim())) {
+          showFeedback(fb, false, '3つの系統番号を入力してください（例: 8, 11, 28）。');
+        }
+        updateTotalScore();
         return;
       }
 
@@ -775,6 +843,13 @@ which(diff_B > 0)</code></div>
         return;
       }
 
+      // Always re-validate current inputs before exporting so scores stay synchronized
+      checkQ1(true);
+      checkQ2(true);
+      checkQ3(true);
+      checkQ4(true);
+      checkQ5(true);
+
       const totalScore = scores.q1 + scores.q2 + scores.q3 + scores.q4 + scores.q5;
       const now = new Date().toLocaleString('ja-JP');
 
@@ -784,7 +859,7 @@ which(diff_B > 0)</code></div>
         studentName: sname,
         submissionDate: now,
         score: totalScore,
-        scoresDetail: scores,
+        scoresDetail: { ...scores },
         q1: {
           t: document.getElementById('q1-t').value,
           df: document.getElementById('q1-df').value,
@@ -816,12 +891,15 @@ which(diff_B > 0)</code></div>
         overallText: document.getElementById('overall-text').value
       };
 
-      const metaJSON = JSON.stringify(reportData);
+      const safeMetaJSON = JSON.stringify(reportData)
+        .replace(/</g, '\\u003c')
+        .replace(/>/g, '\\u003e')
+        .replace(/&/g, '\\u0026');
 
       // Simple hash checksum for basic tamper detection
       let hash = 0;
-      for (let i = 0; i < metaJSON.length; i++) {
-        hash = ((hash << 5) - hash) + metaJSON.charCodeAt(i);
+      for (let i = 0; i < safeMetaJSON.length; i++) {
+        hash = ((hash << 5) - hash) + safeMetaJSON.charCodeAt(i);
         hash |= 0;
       }
 
@@ -830,7 +908,7 @@ which(diff_B > 0)</code></div>
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <title>${sid}_${sname}_第7回課題レポート</title>
+  <title>${escapeHtml(sid)}_${escapeHtml(sname)}_第7回課題レポート</title>
   <style>
     body { font-family: -apple-system, sans-serif; line-height: 1.6; max-width: 800px; margin: 40px auto; padding: 20px; color: #1e293b; background: #fff; }
     h1 { color: #1e3a8a; border-bottom: 2px solid #1e3a8a; padding-bottom: 8px; font-size: 1.6rem; }
@@ -846,16 +924,16 @@ which(diff_B > 0)</code></div>
   </style>
   <!-- Embedded Grading Metadata for Automated Evaluation -->
   <script id="submission-metadata" type="application/json" data-checksum="${hash}">
-  ${metaJSON}
+  ${safeMetaJSON}
   <\/script>
 </head>
 <body>
   <h1>生物情報処理演習 第7回 課題レポート</h1>
   <div class="meta-box">
     <div>
-      <p><strong>学籍番号：</strong> ${sid}</p>
-      <p><strong>氏名：</strong> ${sname}</p>
-      <p style="font-size: 0.85rem; color: #64748b;">提出生成日時: ${now}</p>
+      <p><strong>学籍番号：</strong> ${escapeHtml(sid)}</p>
+      <p><strong>氏名：</strong> ${escapeHtml(sname)}</p>
+      <p style="font-size: 0.85rem; color: #64748b;">提出生成日時: ${escapeHtml(now)}</p>
     </div>
     <div style="text-align: right;">
       <p>客観テスト得点</p>
@@ -866,52 +944,52 @@ which(diff_B > 0)</code></div>
   <h2>1. 課題1（Genotype A 両側検定: 20点）</h2>
   <table>
     <tr><th>検定統計量 t</th><th>自由度 df</th><th>p値</th><th>統計的判定</th><th>得点</th></tr>
-    <tr><td>${reportData.q1.t || '-'}</td><td>${reportData.q1.df || '-'}</td><td>${reportData.q1.p || '-'}</td><td>${reportData.q1.judge || '-'}</td><td>${scores.q1} / 20点</td></tr>
+    <tr><td>${escapeHtml(reportData.q1.t) || '-'}</td><td>${escapeHtml(reportData.q1.df) || '-'}</td><td>${escapeHtml(reportData.q1.p) || '-'}</td><td>${escapeHtml(reportData.q1.judge) || '-'}</td><td>${scores.q1} / 20点</td></tr>
   </table>
   <div class="item-box">
     <strong>生物学的考察:</strong>
-    <div class="text-box">${reportData.q1.text || '（未記入）'}</div>
+    <div class="text-box">${reportData.q1.text ? escapeHtml(reportData.q1.text) : '（未記入）'}</div>
   </div>
 
   <h2>2. 課題2（Genotype B 両側検定: 20点）</h2>
   <table>
     <tr><th>検定統計量 t</th><th>自由度 df</th><th>p値</th><th>統計的判定</th><th>得点</th></tr>
-    <tr><td>${reportData.q2.t || '-'}</td><td>${reportData.q2.df || '-'}</td><td>${reportData.q2.p || '-'}</td><td>${reportData.q2.judge || '-'}</td><td>${scores.q2} / 20点</td></tr>
+    <tr><td>${escapeHtml(reportData.q2.t) || '-'}</td><td>${escapeHtml(reportData.q2.df) || '-'}</td><td>${escapeHtml(reportData.q2.p) || '-'}</td><td>${escapeHtml(reportData.q2.judge) || '-'}</td><td>${scores.q2} / 20点</td></tr>
   </table>
   <div class="item-box">
     <strong>生物学的考察:</strong>
-    <div class="text-box">${reportData.q2.text || '（未記入）'}</div>
+    <div class="text-box">${reportData.q2.text ? escapeHtml(reportData.q2.text) : '（未記入）'}</div>
   </div>
 
   <h2>3. 課題3（Genotype B 片側検定: 20点）</h2>
   <table>
     <tr><th>alternative 引数</th><th>p値</th><th>結論</th><th>得点</th></tr>
-    <tr><td>${reportData.q3.alt || '-'}</td><td>${reportData.q3.p || '-'}</td><td>${reportData.q3.concl || '-'}</td><td>${scores.q3} / 20点</td></tr>
+    <tr><td>${escapeHtml(reportData.q3.alt) || '-'}</td><td>${escapeHtml(reportData.q3.p) || '-'}</td><td>${escapeHtml(reportData.q3.concl) || '-'}</td><td>${scores.q3} / 20点</td></tr>
   </table>
 
   <h2>4. 発展課題4【Wow①：ノイズキャンセリングの威力】(20点)</h2>
   <table>
     <tr><th>対応なし時の t値</th><th>対応なし時の p値</th><th>得点</th></tr>
-    <tr><td>${reportData.q4.t || '-'}</td><td>${reportData.q4.p || '-'}</td><td>${scores.q4} / 20点</td></tr>
+    <tr><td>${escapeHtml(reportData.q4.t) || '-'}</td><td>${escapeHtml(reportData.q4.p) || '-'}</td><td>${scores.q4} / 20点</td></tr>
   </table>
   <div class="item-box">
     <strong>ノイズキャンセリングの解説・考察:</strong>
-    <div class="text-box">${reportData.q4.text || '（未記入）'}</div>
+    <div class="text-box">${reportData.q4.text ? escapeHtml(reportData.q4.text) : '（未記入）'}</div>
   </div>
 
   <h2>5. 発展課題5【Wow②：逆走個体の探偵団】(20点)</h2>
   <table>
     <tr><th>特定した逆走系統番号</th><th>判定</th><th>得点</th></tr>
-    <tr><td>${reportData.q5.reversedIdx || '-'}</td><td>${scores.q5 === 20 ? '正解 (8, 11, 28)' : '要確認'}</td><td>${scores.q5} / 20点</td></tr>
+    <tr><td>${escapeHtml(reportData.q5.reversedIdx) || '-'}</td><td>${scores.q5 === 20 ? '正解 (8, 11, 28)' : '要確認'}</td><td>${scores.q5} / 20点</td></tr>
   </table>
   <div class="item-box">
     <strong>逆走原因の仮説考察:</strong>
-    <div class="text-box">${reportData.q5.text || '（未記入）'}</div>
+    <div class="text-box">${reportData.q5.text ? escapeHtml(reportData.q5.text) : '（未記入）'}</div>
   </div>
 
   <h2>6. 総合考察</h2>
   <div class="item-box">
-    <div class="text-box">${reportData.overallText || '（未記入）'}</div>
+    <div class="text-box">${reportData.overallText ? escapeHtml(reportData.overallText) : '（未記入）'}</div>
   </div>
 </body>
 </html>`;

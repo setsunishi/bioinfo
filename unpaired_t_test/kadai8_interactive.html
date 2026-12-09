@@ -663,17 +663,61 @@ t.test(kinoko$Length ~ kinoko$Shamen, alternative = "two.sided", var.equal = FAL
       updateProgress();
     }
 
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Invalidate cached score when an objective input/select is edited after validation
+    const questionInputMap = {
+      q1: ['q1-varp', 'q1-sp', 'q1-wt', 'q1-wp', 'q1-judge'],
+      q2: ['q2-varp', 'q2-sp', 'q2-wt', 'q2-wp', 'q2-judge'],
+      q3: ['q3-varp', 'q3-sp', 'q3-wt', 'q3-wp', 'q3-judge'],
+      q4: ['q4-alt', 'q4-p', 'q4-sd'],
+      q5: ['q5-f', 'q5-varp', 'q5-df', 'q5-wp']
+    };
+
+    Object.entries(questionInputMap).forEach(([qKey, ids]) => {
+      ids.forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el || typeof el.addEventListener !== 'function') return;
+        const onEdit = () => {
+          if (scores[qKey] !== 0) {
+            scores[qKey] = 0;
+            updateTotalScore();
+          }
+          const fb = document.getElementById(`${qKey}-feedback`);
+          if (fb) fb.style.display = 'none';
+        };
+        el.addEventListener('input', onEdit);
+        el.addEventListener('change', onEdit);
+      });
+    });
+
     // Validation Functions
-    function checkQ1() {
-      const varp = parseFloat(document.getElementById('q1-varp').value);
-      const sp = parseFloat(document.getElementById('q1-sp').value);
-      const wt = parseFloat(document.getElementById('q1-wt').value);
-      const wp = parseFloat(document.getElementById('q1-wp').value);
+    function checkQ1(silentIfEmpty = false) {
+      const varpRaw = document.getElementById('q1-varp').value;
+      const spRaw = document.getElementById('q1-sp').value;
+      const wtRaw = document.getElementById('q1-wt').value;
+      const wpRaw = document.getElementById('q1-wp').value;
+      const varp = parseFloat(varpRaw);
+      const sp = parseFloat(spRaw);
+      const wt = parseFloat(wtRaw);
+      const wp = parseFloat(wpRaw);
       const judge = document.getElementById('q1-judge').value;
       const fb = document.getElementById('q1-feedback');
 
       if (isNaN(varp) || isNaN(sp) || isNaN(wt) || isNaN(wp) || !judge) {
-        showFeedback(fb, false, 'すべての項目を入力してください。');
+        scores.q1 = 0;
+        const anyFilled = Boolean(varpRaw || spRaw || wtRaw || wpRaw || judge);
+        if (!silentIfEmpty || anyFilled) {
+          showFeedback(fb, false, 'すべての項目を入力してください。');
+        }
+        updateTotalScore();
         return;
       }
 
@@ -693,16 +737,25 @@ t.test(kinoko$Length ~ kinoko$Shamen, alternative = "two.sided", var.equal = FAL
       updateTotalScore();
     }
 
-    function checkQ2() {
-      const varp = parseFloat(document.getElementById('q2-varp').value);
-      const sp = parseFloat(document.getElementById('q2-sp').value);
-      const wt = parseFloat(document.getElementById('q2-wt').value);
-      const wp = parseFloat(document.getElementById('q2-wp').value);
+    function checkQ2(silentIfEmpty = false) {
+      const varpRaw = document.getElementById('q2-varp').value;
+      const spRaw = document.getElementById('q2-sp').value;
+      const wtRaw = document.getElementById('q2-wt').value;
+      const wpRaw = document.getElementById('q2-wp').value;
+      const varp = parseFloat(varpRaw);
+      const sp = parseFloat(spRaw);
+      const wt = parseFloat(wtRaw);
+      const wp = parseFloat(wpRaw);
       const judge = document.getElementById('q2-judge').value;
       const fb = document.getElementById('q2-feedback');
 
       if (isNaN(varp) || isNaN(sp) || isNaN(wt) || isNaN(wp) || !judge) {
-        showFeedback(fb, false, 'すべての項目を入力してください。');
+        scores.q2 = 0;
+        const anyFilled = Boolean(varpRaw || spRaw || wtRaw || wpRaw || judge);
+        if (!silentIfEmpty || anyFilled) {
+          showFeedback(fb, false, 'すべての項目を入力してください。');
+        }
+        updateTotalScore();
         return;
       }
 
@@ -722,18 +775,27 @@ t.test(kinoko$Length ~ kinoko$Shamen, alternative = "two.sided", var.equal = FAL
       updateTotalScore();
     }
 
-    function checkQ3() {
-      const varp = parseFloat(document.getElementById('q3-varp').value);
-      const spStr = document.getElementById('q3-sp').value.trim().toLowerCase();
+    function checkQ3(silentIfEmpty = false) {
+      const varpRaw = document.getElementById('q3-varp').value;
+      const spRaw = document.getElementById('q3-sp').value;
+      const wtRaw = document.getElementById('q3-wt').value;
+      const wpRaw = document.getElementById('q3-wp').value;
+      const varp = parseFloat(varpRaw);
+      const spStr = spRaw.trim().toLowerCase();
       const sp = parseFloat(spStr);
-      const wt = parseFloat(document.getElementById('q3-wt').value);
-      const wpStr = document.getElementById('q3-wp').value.trim().toLowerCase();
+      const wt = parseFloat(wtRaw);
+      const wpStr = wpRaw.trim().toLowerCase();
       const wp = parseFloat(wpStr);
       const judge = document.getElementById('q3-judge').value;
       const fb = document.getElementById('q3-feedback');
 
       if (isNaN(varp) || isNaN(sp) || isNaN(wt) || isNaN(wp) || !judge) {
-        showFeedback(fb, false, 'すべての項目を入力してください。');
+        scores.q3 = 0;
+        const anyFilled = Boolean(varpRaw || spRaw || wtRaw || wpRaw || judge);
+        if (!silentIfEmpty || anyFilled) {
+          showFeedback(fb, false, 'すべての項目を入力してください。');
+        }
+        updateTotalScore();
         return;
       }
 
@@ -753,15 +815,21 @@ t.test(kinoko$Length ~ kinoko$Shamen, alternative = "two.sided", var.equal = FAL
       updateTotalScore();
     }
 
-    function checkQ4() {
+    function checkQ4(silentIfEmpty = false) {
       const alt = document.getElementById('q4-alt').value;
-      const pStr = document.getElementById('q4-p').value.trim().toLowerCase();
+      const pRaw = document.getElementById('q4-p').value;
+      const pStr = pRaw.trim().toLowerCase();
       const p = parseFloat(pStr);
       const sd = document.getElementById('q4-sd').value;
       const fb = document.getElementById('q4-feedback');
 
       if (!alt || isNaN(p) || !sd) {
-        showFeedback(fb, false, 'すべての項目を選択・入力してください。');
+        scores.q4 = 0;
+        const anyFilled = Boolean(alt || pRaw || sd);
+        if (!silentIfEmpty || anyFilled) {
+          showFeedback(fb, false, 'すべての項目を選択・入力してください。');
+        }
+        updateTotalScore();
         return;
       }
 
@@ -779,16 +847,25 @@ t.test(kinoko$Length ~ kinoko$Shamen, alternative = "two.sided", var.equal = FAL
       updateTotalScore();
     }
 
-    function checkQ5() {
-      const fval = parseFloat(document.getElementById('q5-f').value);
-      const varp = parseFloat(document.getElementById('q5-varp').value);
-      const df = parseFloat(document.getElementById('q5-df').value);
-      const wpStr = document.getElementById('q5-wp').value.trim().toLowerCase();
+    function checkQ5(silentIfEmpty = false) {
+      const fRaw = document.getElementById('q5-f').value;
+      const varpRaw = document.getElementById('q5-varp').value;
+      const dfRaw = document.getElementById('q5-df').value;
+      const wpRaw = document.getElementById('q5-wp').value;
+      const fval = parseFloat(fRaw);
+      const varp = parseFloat(varpRaw);
+      const df = parseFloat(dfRaw);
+      const wpStr = wpRaw.trim().toLowerCase();
       const wp = parseFloat(wpStr);
       const fb = document.getElementById('q5-feedback');
 
       if (isNaN(fval) || isNaN(varp) || isNaN(df) || isNaN(wp)) {
-        showFeedback(fb, false, 'すべての数値を入力してください。');
+        scores.q5 = 0;
+        const anyFilled = Boolean(fRaw || varpRaw || dfRaw || wpRaw);
+        if (!silentIfEmpty || anyFilled) {
+          showFeedback(fb, false, 'すべての数値を入力してください。');
+        }
+        updateTotalScore();
         return;
       }
 
@@ -854,6 +931,13 @@ t.test(kinoko$Length ~ kinoko$Shamen, alternative = "two.sided", var.equal = FAL
         return;
       }
 
+      // Always re-validate current inputs before exporting so scores stay synchronized
+      checkQ1(true);
+      checkQ2(true);
+      checkQ3(true);
+      checkQ4(true);
+      checkQ5(true);
+
       const totalScore = scores.q1 + scores.q2 + scores.q3 + scores.q4 + scores.q5;
       const now = new Date().toLocaleString('ja-JP');
 
@@ -863,7 +947,7 @@ t.test(kinoko$Length ~ kinoko$Shamen, alternative = "two.sided", var.equal = FAL
         studentName: sname,
         submissionDate: now,
         score: totalScore,
-        scoresDetail: scores,
+        scoresDetail: { ...scores },
         q1: {
           varp: document.getElementById('q1-varp').value,
           sp: document.getElementById('q1-sp').value,
@@ -904,11 +988,14 @@ t.test(kinoko$Length ~ kinoko$Shamen, alternative = "two.sided", var.equal = FAL
         overallText: document.getElementById('overall-text').value
       };
 
-      const metaJSON = JSON.stringify(reportData);
+      const safeMetaJSON = JSON.stringify(reportData)
+        .replace(/</g, '\\u003c')
+        .replace(/>/g, '\\u003e')
+        .replace(/&/g, '\\u0026');
 
       let hash = 0;
-      for (let i = 0; i < metaJSON.length; i++) {
-        hash = ((hash << 5) - hash) + metaJSON.charCodeAt(i);
+      for (let i = 0; i < safeMetaJSON.length; i++) {
+        hash = ((hash << 5) - hash) + safeMetaJSON.charCodeAt(i);
         hash |= 0;
       }
 
@@ -916,7 +1003,7 @@ t.test(kinoko$Length ~ kinoko$Shamen, alternative = "two.sided", var.equal = FAL
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <title>${sid}_${sname}_第8回課題レポート</title>
+  <title>${escapeHtml(sid)}_${escapeHtml(sname)}_第8回課題レポート</title>
   <style>
     body { font-family: -apple-system, sans-serif; line-height: 1.6; max-width: 800px; margin: 40px auto; padding: 20px; color: #1e293b; background: #fff; }
     h1 { color: #1e3a8a; border-bottom: 2px solid #1e3a8a; padding-bottom: 8px; font-size: 1.6rem; }
@@ -932,19 +1019,19 @@ t.test(kinoko$Length ~ kinoko$Shamen, alternative = "two.sided", var.equal = FAL
   </style>
   <!-- Embedded Grading Metadata for Automated Evaluation -->
   <script id="submission-metadata" type="application/json" data-checksum="${hash}">
-  ${metaJSON}
+  ${safeMetaJSON}
   <\/script>
   <script id="grading-data" type="application/json" data-checksum="${hash}">
-  ${metaJSON}
+  ${safeMetaJSON}
   <\/script>
 </head>
 <body>
   <h1>生物情報処理演習 第8回 課題レポート</h1>
   <div class="meta-box">
     <div>
-      <p><strong>学籍番号：</strong> ${sid}</p>
-      <p><strong>氏名：</strong> ${sname}</p>
-      <p style="font-size: 0.85rem; color: #64748b;">提出生成日時: ${now}</p>
+      <p><strong>学籍番号：</strong> ${escapeHtml(sid)}</p>
+      <p><strong>氏名：</strong> ${escapeHtml(sname)}</p>
+      <p style="font-size: 0.85rem; color: #64748b;">提出生成日時: ${escapeHtml(now)}</p>
     </div>
     <div style="text-align: right;">
       <p>客観テスト得点</p>
@@ -955,56 +1042,56 @@ t.test(kinoko$Length ~ kinoko$Shamen, alternative = "two.sided", var.equal = FAL
   <h2>1. 課題1（SW5 の遺伝子型間比較: 20点）</h2>
   <table>
     <tr><th>var.test p値</th><th>Student p値</th><th>Welch t値</th><th>Welch p値</th><th>統計的判定</th><th>得点</th></tr>
-    <tr><td>${reportData.q1.varp || '-'}</td><td>${reportData.q1.sp || '-'}</td><td>${reportData.q1.wt || '-'}</td><td>${reportData.q1.wp || '-'}</td><td>${reportData.q1.judge || '-'}</td><td>${scores.q1} / 20点</td></tr>
+    <tr><td>${escapeHtml(reportData.q1.varp) || '-'}</td><td>${escapeHtml(reportData.q1.sp) || '-'}</td><td>${escapeHtml(reportData.q1.wt) || '-'}</td><td>${escapeHtml(reportData.q1.wp) || '-'}</td><td>${escapeHtml(reportData.q1.judge) || '-'}</td><td>${scores.q1} / 20点</td></tr>
   </table>
   <div class="item-box">
     <strong>グラフの印象と生物学的考察:</strong>
-    <div class="text-box">${reportData.q1.text || '（未記入）'}</div>
+    <div class="text-box">${reportData.q1.text ? escapeHtml(reportData.q1.text) : '（未記入）'}</div>
   </div>
 
   <h2>2. 課題2（SW35 の遺伝子型間比較: 20点）</h2>
   <table>
     <tr><th>var.test p値</th><th>Student p値</th><th>Welch t値</th><th>Welch p値</th><th>統計的判定</th><th>得点</th></tr>
-    <tr><td>${reportData.q2.varp || '-'}</td><td>${reportData.q2.sp || '-'}</td><td>${reportData.q2.wt || '-'}</td><td>${reportData.q2.wp || '-'}</td><td>${reportData.q2.judge || '-'}</td><td>${scores.q2} / 20点</td></tr>
+    <tr><td>${escapeHtml(reportData.q2.varp) || '-'}</td><td>${escapeHtml(reportData.q2.sp) || '-'}</td><td>${escapeHtml(reportData.q2.wt) || '-'}</td><td>${escapeHtml(reportData.q2.wp) || '-'}</td><td>${escapeHtml(reportData.q2.judge) || '-'}</td><td>${scores.q2} / 20点</td></tr>
   </table>
   <div class="item-box">
     <strong>グラフの印象と生物学的考察:</strong>
-    <div class="text-box">${reportData.q2.text || '（未記入）'}</div>
+    <div class="text-box">${reportData.q2.text ? escapeHtml(reportData.q2.text) : '（未記入）'}</div>
   </div>
 
   <h2>3. 課題3（SW5_35 減少量の遺伝子型間比較: 20点）</h2>
   <table>
     <tr><th>var.test p値</th><th>Student p値</th><th>Welch t値</th><th>Welch p値</th><th>統計的判定</th><th>得点</th></tr>
-    <tr><td>${reportData.q3.varp || '-'}</td><td>${reportData.q3.sp || '-'}</td><td>${reportData.q3.wt || '-'}</td><td>${reportData.q3.wp || '-'}</td><td>${reportData.q3.judge || '-'}</td><td>${scores.q3} / 20点</td></tr>
+    <tr><td>${escapeHtml(reportData.q3.varp) || '-'}</td><td>${escapeHtml(reportData.q3.sp) || '-'}</td><td>${escapeHtml(reportData.q3.wt) || '-'}</td><td>${escapeHtml(reportData.q3.wp) || '-'}</td><td>${escapeHtml(reportData.q3.judge) || '-'}</td><td>${scores.q3} / 20点</td></tr>
   </table>
   <div class="item-box">
     <strong>グラフの印象と生物学的考察:</strong>
-    <div class="text-box">${reportData.q3.text || '（未記入）'}</div>
+    <div class="text-box">${reportData.q3.text ? escapeHtml(reportData.q3.text) : '（未記入）'}</div>
   </div>
 
   <h2>4. 発展課題4【Wow①：単一時点 vs 変化量の検出力と片側検定】(20点)</h2>
   <table>
     <tr><th>alternative 引数</th><th>片側 p値</th><th>SDの変化</th><th>得点</th></tr>
-    <tr><td>${reportData.q4.alt || '-'}</td><td>${reportData.q4.p || '-'}</td><td>${reportData.q4.sd || '-'}</td><td>${scores.q4} / 20点</td></tr>
+    <tr><td>${escapeHtml(reportData.q4.alt) || '-'}</td><td>${escapeHtml(reportData.q4.p) || '-'}</td><td>${escapeHtml(reportData.q4.sd) || '-'}</td><td>${scores.q4} / 20点</td></tr>
   </table>
   <div class="item-box">
     <strong>なぜ単一時点では差が見えず変化量で劇的な差が出たのかの考察:</strong>
-    <div class="text-box">${reportData.q4.text || '（未記入）'}</div>
+    <div class="text-box">${reportData.q4.text ? escapeHtml(reportData.q4.text) : '（未記入）'}</div>
   </div>
 
   <h2>5. 発展課題5【Wow②：キノコ例題の境界線F検定とWelch検定】(20点)</h2>
   <table>
     <tr><th>var.test F値</th><th>var.test p値</th><th>Welch df</th><th>Welch p値</th><th>得点</th></tr>
-    <tr><td>${reportData.q5.f || '-'}</td><td>${reportData.q5.varp || '-'}</td><td>${reportData.q5.df || '-'}</td><td>${reportData.q5.wp || '-'}</td><td>${scores.q5} / 20点</td></tr>
+    <tr><td>${escapeHtml(reportData.q5.f) || '-'}</td><td>${escapeHtml(reportData.q5.varp) || '-'}</td><td>${escapeHtml(reportData.q5.df) || '-'}</td><td>${escapeHtml(reportData.q5.wp) || '-'}</td><td>${scores.q5} / 20点</td></tr>
   </table>
   <div class="item-box">
     <strong>多重検定の罠とWelch検定の利点に関する考察:</strong>
-    <div class="text-box">${reportData.q5.text || '（未記入）'}</div>
+    <div class="text-box">${reportData.q5.text ? escapeHtml(reportData.q5.text) : '（未記入）'}</div>
   </div>
 
   <h2>6. 総合考察</h2>
   <div class="item-box">
-    <div class="text-box">${reportData.overallText || '（未記入）'}</div>
+    <div class="text-box">${reportData.overallText ? escapeHtml(reportData.overallText) : '（未記入）'}</div>
   </div>
 </body>
 </html>`;

@@ -713,16 +713,58 @@ oneway.test(SW5_35 ~ Genotype, data = dataset, var.equal = FALSE)</code></div>
       updateProgress();
     }
 
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Invalidate cached score when an objective input/select is edited after validation
+    const questionInputMap = {
+      q1: ['q1-norm', 'q1-ksq', 'q1-bp', 'q1-judge'],
+      q2: ['q2-df1', 'q2-df2', 'q2-f', 'q2-p', 'q2-judge'],
+      q3: ['q3-pairs', 'q3-sig', 'q3-cld-lin', 'q3-cld-meat'],
+      q4: ['q4-bonfp', 'q4-holmp', 'q4-rel'],
+      q5: ['q5-feq', 'q5-peq', 'q5-fwelch', 'q5-rel']
+    };
+
+    Object.entries(questionInputMap).forEach(([qKey, ids]) => {
+      ids.forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el || typeof el.addEventListener !== 'function') return;
+        const onEdit = () => {
+          if (scores[qKey] !== 0) {
+            scores[qKey] = 0;
+            updateTotalScore();
+          }
+          const fb = document.getElementById(`${qKey}-feedback`);
+          if (fb) fb.style.display = 'none';
+        };
+        el.addEventListener('input', onEdit);
+        el.addEventListener('change', onEdit);
+      });
+    });
+
     // Validation Functions
-    function checkQ1() {
+    function checkQ1(silentIfEmpty = false) {
       const norm = document.getElementById('q1-norm').value;
-      const ksq = parseFloat(document.getElementById('q1-ksq').value);
-      const bp = parseFloat(document.getElementById('q1-bp').value);
+      const ksqRaw = document.getElementById('q1-ksq').value;
+      const bpRaw = document.getElementById('q1-bp').value;
+      const ksq = parseFloat(ksqRaw);
+      const bp = parseFloat(bpRaw);
       const judge = document.getElementById('q1-judge').value;
       const fb = document.getElementById('q1-feedback');
 
       if (!norm || isNaN(ksq) || isNaN(bp) || !judge) {
-        showFeedback(fb, false, 'すべての項目を選択・入力してください。');
+        scores.q1 = 0;
+        const anyFilled = Boolean(norm || ksqRaw || bpRaw || judge);
+        if (!silentIfEmpty || anyFilled) {
+          showFeedback(fb, false, 'すべての項目を選択・入力してください。');
+        }
+        updateTotalScore();
         return;
       }
 
@@ -741,17 +783,26 @@ oneway.test(SW5_35 ~ Genotype, data = dataset, var.equal = FALSE)</code></div>
       updateTotalScore();
     }
 
-    function checkQ2() {
-      const df1 = parseInt(document.getElementById('q2-df1').value);
-      const df2 = parseInt(document.getElementById('q2-df2').value);
-      const fval = parseFloat(document.getElementById('q2-f').value);
-      const pStr = document.getElementById('q2-p').value.trim().toLowerCase();
+    function checkQ2(silentIfEmpty = false) {
+      const df1Raw = document.getElementById('q2-df1').value;
+      const df2Raw = document.getElementById('q2-df2').value;
+      const fRaw = document.getElementById('q2-f').value;
+      const pRaw = document.getElementById('q2-p').value;
+      const df1 = parseInt(df1Raw);
+      const df2 = parseInt(df2Raw);
+      const fval = parseFloat(fRaw);
+      const pStr = pRaw.trim().toLowerCase();
       const pval = parseFloat(pStr);
       const judge = document.getElementById('q2-judge').value;
       const fb = document.getElementById('q2-feedback');
 
       if (isNaN(df1) || isNaN(df2) || isNaN(fval) || isNaN(pval) || !judge) {
-        showFeedback(fb, false, 'すべての項目を入力してください。');
+        scores.q2 = 0;
+        const anyFilled = Boolean(df1Raw || df2Raw || fRaw || pRaw || judge);
+        if (!silentIfEmpty || anyFilled) {
+          showFeedback(fb, false, 'すべての項目を入力してください。');
+        }
+        updateTotalScore();
         return;
       }
 
@@ -771,15 +822,22 @@ oneway.test(SW5_35 ~ Genotype, data = dataset, var.equal = FALSE)</code></div>
       updateTotalScore();
     }
 
-    function checkQ3() {
-      const pairs = parseInt(document.getElementById('q3-pairs').value);
-      const sig = parseInt(document.getElementById('q3-sig').value);
+    function checkQ3(silentIfEmpty = false) {
+      const pairsRaw = document.getElementById('q3-pairs').value;
+      const sigRaw = document.getElementById('q3-sig').value;
+      const pairs = parseInt(pairsRaw);
+      const sig = parseInt(sigRaw);
       const cldLin = document.getElementById('q3-cld-lin').value;
       const cldMeat = document.getElementById('q3-cld-meat').value;
       const fb = document.getElementById('q3-feedback');
 
       if (isNaN(pairs) || isNaN(sig) || !cldLin || !cldMeat) {
-        showFeedback(fb, false, 'すべての項目を入力・選択してください。');
+        scores.q3 = 0;
+        const anyFilled = Boolean(pairsRaw || sigRaw || cldLin || cldMeat);
+        if (!silentIfEmpty || anyFilled) {
+          showFeedback(fb, false, 'すべての項目を入力・選択してください。');
+        }
+        updateTotalScore();
         return;
       }
 
@@ -798,14 +856,21 @@ oneway.test(SW5_35 ~ Genotype, data = dataset, var.equal = FALSE)</code></div>
       updateTotalScore();
     }
 
-    function checkQ4() {
-      const bonfp = parseFloat(document.getElementById('q4-bonfp').value);
-      const holmp = parseFloat(document.getElementById('q4-holmp').value);
+    function checkQ4(silentIfEmpty = false) {
+      const bonfpRaw = document.getElementById('q4-bonfp').value;
+      const holmpRaw = document.getElementById('q4-holmp').value;
+      const bonfp = parseFloat(bonfpRaw);
+      const holmp = parseFloat(holmpRaw);
       const rel = document.getElementById('q4-rel').value;
       const fb = document.getElementById('q4-feedback');
 
       if (isNaN(bonfp) || isNaN(holmp) || !rel) {
-        showFeedback(fb, false, 'すべての項目を入力・選択してください。');
+        scores.q4 = 0;
+        const anyFilled = Boolean(bonfpRaw || holmpRaw || rel);
+        if (!silentIfEmpty || anyFilled) {
+          showFeedback(fb, false, 'すべての項目を入力・選択してください。');
+        }
+        updateTotalScore();
         return;
       }
 
@@ -823,16 +888,24 @@ oneway.test(SW5_35 ~ Genotype, data = dataset, var.equal = FALSE)</code></div>
       updateTotalScore();
     }
 
-    function checkQ5() {
-      const feq = parseFloat(document.getElementById('q5-feq').value);
-      const peqStr = document.getElementById('q5-peq').value.trim().toLowerCase();
+    function checkQ5(silentIfEmpty = false) {
+      const feqRaw = document.getElementById('q5-feq').value;
+      const peqRaw = document.getElementById('q5-peq').value;
+      const fwelchRaw = document.getElementById('q5-fwelch').value;
+      const feq = parseFloat(feqRaw);
+      const peqStr = peqRaw.trim().toLowerCase();
       const peq = parseFloat(peqStr);
-      const fwelch = parseFloat(document.getElementById('q5-fwelch').value);
+      const fwelch = parseFloat(fwelchRaw);
       const rel = document.getElementById('q5-rel').value;
       const fb = document.getElementById('q5-feedback');
 
       if (isNaN(feq) || isNaN(peq) || isNaN(fwelch) || !rel) {
-        showFeedback(fb, false, 'すべての項目を入力・選択してください。');
+        scores.q5 = 0;
+        const anyFilled = Boolean(feqRaw || peqRaw || fwelchRaw || rel);
+        if (!silentIfEmpty || anyFilled) {
+          showFeedback(fb, false, 'すべての項目を入力・選択してください。');
+        }
+        updateTotalScore();
         return;
       }
 
@@ -898,6 +971,13 @@ oneway.test(SW5_35 ~ Genotype, data = dataset, var.equal = FALSE)</code></div>
         return;
       }
 
+      // Always re-validate current inputs before exporting so scores stay synchronized
+      checkQ1(true);
+      checkQ2(true);
+      checkQ3(true);
+      checkQ4(true);
+      checkQ5(true);
+
       const totalScore = scores.q1 + scores.q2 + scores.q3 + scores.q4 + scores.q5;
       const now = new Date().toLocaleString('ja-JP');
 
@@ -907,7 +987,7 @@ oneway.test(SW5_35 ~ Genotype, data = dataset, var.equal = FALSE)</code></div>
         studentName: sname,
         submissionDate: now,
         score: totalScore,
-        scoresDetail: scores,
+        scoresDetail: { ...scores },
         q1: {
           norm: document.getElementById('q1-norm').value,
           ksq: document.getElementById('q1-ksq').value,
@@ -946,11 +1026,14 @@ oneway.test(SW5_35 ~ Genotype, data = dataset, var.equal = FALSE)</code></div>
         overallText: document.getElementById('overall-text').value
       };
 
-      const metaJSON = JSON.stringify(reportData);
+      const safeMetaJSON = JSON.stringify(reportData)
+        .replace(/</g, '\\u003c')
+        .replace(/>/g, '\\u003e')
+        .replace(/&/g, '\\u0026');
 
       let hash = 0;
-      for (let i = 0; i < metaJSON.length; i++) {
-        hash = ((hash << 5) - hash) + metaJSON.charCodeAt(i);
+      for (let i = 0; i < safeMetaJSON.length; i++) {
+        hash = ((hash << 5) - hash) + safeMetaJSON.charCodeAt(i);
         hash |= 0;
       }
 
@@ -958,7 +1041,7 @@ oneway.test(SW5_35 ~ Genotype, data = dataset, var.equal = FALSE)</code></div>
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <title>${sid}_${sname}_第9回課題レポート</title>
+  <title>${escapeHtml(sid)}_${escapeHtml(sname)}_第9回課題レポート</title>
   <style>
     body { font-family: -apple-system, sans-serif; line-height: 1.6; max-width: 800px; margin: 40px auto; padding: 20px; color: #1e293b; background: #fff; }
     h1 { color: #1e3a8a; border-bottom: 2px solid #1e3a8a; padding-bottom: 8px; font-size: 1.6rem; }
@@ -974,19 +1057,19 @@ oneway.test(SW5_35 ~ Genotype, data = dataset, var.equal = FALSE)</code></div>
   </style>
   <!-- Embedded Grading Metadata for Automated Evaluation -->
   <script id="submission-metadata" type="application/json" data-checksum="${hash}">
-  ${metaJSON}
+  ${safeMetaJSON}
   <\/script>
   <script id="grading-data" type="application/json" data-checksum="${hash}">
-  ${metaJSON}
+  ${safeMetaJSON}
   <\/script>
 </head>
 <body>
   <h1>生物情報処理演習 第9回 課題レポート</h1>
   <div class="meta-box">
     <div>
-      <p><strong>学籍番号：</strong> ${sid}</p>
-      <p><strong>氏名：</strong> ${sname}</p>
-      <p style="font-size: 0.85rem; color: #64748b;">提出生成日時: ${now}</p>
+      <p><strong>学籍番号：</strong> ${escapeHtml(sid)}</p>
+      <p><strong>氏名：</strong> ${escapeHtml(sname)}</p>
+      <p style="font-size: 0.85rem; color: #64748b;">提出生成日時: ${escapeHtml(now)}</p>
     </div>
     <div style="text-align: right;">
       <p>客観テスト得点</p>
@@ -997,56 +1080,56 @@ oneway.test(SW5_35 ~ Genotype, data = dataset, var.equal = FALSE)</code></div>
   <h2>1. 課題1（ニワトリ6種飼料の正規性・Bartlett等分散性検定: 20点）</h2>
   <table>
     <tr><th>Shapiro-Wilk判定</th><th>Bartlett K-squared</th><th>Bartlett p値</th><th>等分散性判定</th><th>得点</th></tr>
-    <tr><td>${reportData.q1.norm || '-'}</td><td>${reportData.q1.ksq || '-'}</td><td>${reportData.q1.bp || '-'}</td><td>${reportData.q1.judge || '-'}</td><td>${scores.q1} / 20点</td></tr>
+    <tr><td>${escapeHtml(reportData.q1.norm) || '-'}</td><td>${escapeHtml(reportData.q1.ksq) || '-'}</td><td>${escapeHtml(reportData.q1.bp) || '-'}</td><td>${escapeHtml(reportData.q1.judge) || '-'}</td><td>${scores.q1} / 20点</td></tr>
   </table>
   <div class="item-box">
     <strong>グラフからの予想と前提条件の考察:</strong>
-    <div class="text-box">${reportData.q1.text || '（未記入）'}</div>
+    <div class="text-box">${reportData.q1.text ? escapeHtml(reportData.q1.text) : '（未記入）'}</div>
   </div>
 
   <h2>2. 課題2（1元配置分散分析 One-way ANOVA: 20点）</h2>
   <table>
     <tr><th>群間自由度 Df</th><th>残差自由度 Df</th><th>F値</th><th>p値</th><th>統計的判定</th><th>得点</th></tr>
-    <tr><td>${reportData.q2.df1 || '-'}</td><td>${reportData.q2.df2 || '-'}</td><td>${reportData.q2.f || '-'}</td><td>${reportData.q2.p || '-'}</td><td>${reportData.q2.judge || '-'}</td><td>${scores.q2} / 20点</td></tr>
+    <tr><td>${escapeHtml(reportData.q2.df1) || '-'}</td><td>${escapeHtml(reportData.q2.df2) || '-'}</td><td>${escapeHtml(reportData.q2.f) || '-'}</td><td>${escapeHtml(reportData.q2.p) || '-'}</td><td>${escapeHtml(reportData.q2.judge) || '-'}</td><td>${scores.q2} / 20点</td></tr>
   </table>
   <div class="item-box">
     <strong>ANOVAの結果の解釈:</strong>
-    <div class="text-box">${reportData.q2.text || '（未記入）'}</div>
+    <div class="text-box">${reportData.q2.text ? escapeHtml(reportData.q2.text) : '（未記入）'}</div>
   </div>
 
   <h2>3. 課題3（Tukey-Kramer多重比較とCLD: 20点）</h2>
   <table>
     <tr><th>総当たりペア数</th><th>有意ペア数 (p&lt;0.05)</th><th>linseed のCLD</th><th>meatmeal のCLD</th><th>得点</th></tr>
-    <tr><td>${reportData.q3.pairs || '-'}</td><td>${reportData.q3.sig || '-'}</td><td>${reportData.q3.cldLin || '-'}</td><td>${reportData.q3.cldMeat || '-'}</td><td>${scores.q3} / 20点</td></tr>
+    <tr><td>${escapeHtml(reportData.q3.pairs) || '-'}</td><td>${escapeHtml(reportData.q3.sig) || '-'}</td><td>${escapeHtml(reportData.q3.cldLin) || '-'}</td><td>${escapeHtml(reportData.q3.cldMeat) || '-'}</td><td>${scores.q3} / 20点</td></tr>
   </table>
   <div class="item-box">
     <strong>Tukey-Kramer多重比較とCLDグラフの考察:</strong>
-    <div class="text-box">${reportData.q3.text || '（未記入）'}</div>
+    <div class="text-box">${reportData.q3.text ? escapeHtml(reportData.q3.text) : '（未記入）'}</div>
   </div>
 
   <h2>4. 発展課題4【Wow①：Bonferroni法とHolm法の比較】(20点)</h2>
   <table>
     <tr><th>Bonferroni p値 (soybean-casein)</th><th>Holm p値 (soybean-casein)</th><th>両手法の関係</th><th>得点</th></tr>
-    <tr><td>${reportData.q4.bonfp || '-'}</td><td>${reportData.q4.holmp || '-'}</td><td>${reportData.q4.rel || '-'}</td><td>${scores.q4} / 20点</td></tr>
+    <tr><td>${escapeHtml(reportData.q4.bonfp) || '-'}</td><td>${escapeHtml(reportData.q4.holmp) || '-'}</td><td>${escapeHtml(reportData.q4.rel) || '-'}</td><td>${scores.q4} / 20点</td></tr>
   </table>
   <div class="item-box">
     <strong>Tukey-Kramer / Bonferroni / Holm の比較考察:</strong>
-    <div class="text-box">${reportData.q4.text || '（未記入）'}</div>
+    <div class="text-box">${reportData.q4.text ? escapeHtml(reportData.q4.text) : '（未記入）'}</div>
   </div>
 
   <h2>5. 発展課題5【Wow②：t検定と1-way ANOVAの同値性 (t^2 = F)】(20点)</h2>
   <table>
     <tr><th>等分散 t^2 = F</th><th>等分散 p値</th><th>Welch t^2 = F</th><th>数学的関係</th><th>得点</th></tr>
-    <tr><td>${reportData.q5.feq || '-'}</td><td>${reportData.q5.peq || '-'}</td><td>${reportData.q5.fwelch || '-'}</td><td>${reportData.q5.rel || '-'}</td><td>${scores.q5} / 20点</td></tr>
+    <tr><td>${escapeHtml(reportData.q5.feq) || '-'}</td><td>${escapeHtml(reportData.q5.peq) || '-'}</td><td>${escapeHtml(reportData.q5.fwelch) || '-'}</td><td>${escapeHtml(reportData.q5.rel) || '-'}</td><td>${scores.q5} / 20点</td></tr>
   </table>
   <div class="item-box">
     <strong>独立2群のt検定と1-way ANOVAの関係に関する説明:</strong>
-    <div class="text-box">${reportData.q5.text || '（未記入）'}</div>
+    <div class="text-box">${reportData.q5.text ? escapeHtml(reportData.q5.text) : '（未記入）'}</div>
   </div>
 
   <h2>6. 総合考察</h2>
   <div class="item-box">
-    <div class="text-box">${reportData.overallText || '（未記入）'}</div>
+    <div class="text-box">${reportData.overallText ? escapeHtml(reportData.overallText) : '（未記入）'}</div>
   </div>
 </body>
 </html>`;

@@ -239,18 +239,18 @@
       studentDataList.forEach(s => {
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td><strong>${s.studentId || '-'}</strong></td>
-          <td>${s.studentName || '-'}</td>
-          <td class="score-cell">${s.score || 0}</td>
-          <td>${s.scoresDetail?.q1 || 0}</td>
-          <td>${s.scoresDetail?.q2 || 0}</td>
-          <td>${s.scoresDetail?.q3 || 0}</td>
-          <td>${s.scoresDetail?.q4 || 0}</td>
-          <td>${s.scoresDetail?.q5 || 0}</td>
-          <td><code>${s.q5?.reversedIdx || '-'}</code></td>
-          <td class="text-preview" title="${escapeHtml(s.q4?.text || '')}">${s.q4?.text || '-'}</td>
-          <td class="text-preview" title="${escapeHtml(s.q5?.text || '')}">${s.q5?.text || '-'}</td>
-          <td class="text-preview" title="${escapeHtml(s.overallText || '')}">${s.overallText || '-'}</td>
+          <td><strong>${escapeHtml(s.studentId || '-')}</strong></td>
+          <td>${escapeHtml(s.studentName || '-')}</td>
+          <td class="score-cell">${Number(s.score) || 0}</td>
+          <td>${Number(s.scoresDetail?.q1) || 0}</td>
+          <td>${Number(s.scoresDetail?.q2) || 0}</td>
+          <td>${Number(s.scoresDetail?.q3) || 0}</td>
+          <td>${Number(s.scoresDetail?.q4) || 0}</td>
+          <td>${Number(s.scoresDetail?.q5) || 0}</td>
+          <td><code>${escapeHtml(s.q5?.reversedIdx || '-')}</code></td>
+          <td class="text-preview" title="${escapeHtml(s.q4?.text || '')}">${escapeHtml(s.q4?.text || '-')}</td>
+          <td class="text-preview" title="${escapeHtml(s.q5?.text || '')}">${escapeHtml(s.q5?.text || '-')}</td>
+          <td class="text-preview" title="${escapeHtml(s.overallText || '')}">${escapeHtml(s.overallText || '-')}</td>
         `;
         tbody.appendChild(tr);
       });
@@ -261,7 +261,12 @@
     }
 
     function escapeHtml(str) {
-      return str.replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
     }
 
     function exportCSV() {

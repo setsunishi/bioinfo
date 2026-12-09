@@ -649,12 +649,15 @@ cld(res2_k3_2)</code></div>
           <label class="form-label"><code>cld(res2_k3_2)</code> での <code>辛口普通の衣</code> のCLD文字の変化:</label>
           <select id="q5-cld" class="input-field">
             <option value="">選択してください</option>
-            <option value="ab_to_a">発展4の "ab" から "a" に変わり、辛口クリスピー ("b") との有意差が検出された</option>
-            <option value="no_change">発展4と同じ "ab" のままで変化しなかった</option>
-            <option value="to_b">"b" に変わり、辛口クリスピーと同等になった</option>
+            <option value="ab_to_a">発展4の "ab" から単独文字（Macでは "a"、Windowsでは "b"）に変わり、辛口クリスピーとは異なる文字（有意差あり）になった</option>
+            <option value="no_change">発展4と同じ "ab" のままで、辛口クリスピーとの有意差は検出されなかった</option>
+            <option value="to_b">辛口クリスピーと同じ単独文字になり、辛口クリスピーと同等と判定された</option>
           </select>
         </div>
       </div>
+      <p style="font-size: 0.82rem; color: var(--text-muted); margin: -4px 0 10px 0;">
+        ※ 日本語水準の並び順はOS（Mac / Windows）によって異なるため、CLDの <code>"a"</code> と <code>"b"</code> が入れ替わることがあります（Macでは <code>辛口クリスピー="b", 辛口普通の衣="a"</code>、Windowsでは <code>辛口クリスピー="a", 辛口普通の衣="b"</code>）。CLDでは「同じ文字を共有するか・異なる文字に分かれるか」で有意差を判定します。
+      </p>
       <button class="btn btn-check" onclick="checkQ5()">🔍 発展課題5を検証する</button>
       <div id="q5-feedback" class="feedback-box"></div>
 
@@ -716,17 +719,61 @@ cld(res2_k3_2)</code></div>
       updateProgress();
     }
 
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Invalidate cached score when an objective input/select is edited after validation
+    const questionInputMap = {
+      q1: ['q1-fsoil', 'q1-ffert', 'q1-fint', 'q1-pint', 'q1-judge'],
+      q2: ['q2-cld-an400', 'q2-cld-bn300', 'q2-cld-bn400', 'q2-p'],
+      q3: ['q3-pint', 'q3-pbb', 'q3-cld', 'q3-judge'],
+      q4: ['q4-fint', 'q4-pint', 'q4-vr', 'q4-judge'],
+      q5: ['q5-f', 'q5-vr', 'q5-p', 'q5-cld']
+    };
+
+    Object.entries(questionInputMap).forEach(([qKey, ids]) => {
+      ids.forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el || typeof el.addEventListener !== 'function') return;
+        const onEdit = () => {
+          if (scores[qKey] !== 0) {
+            scores[qKey] = 0;
+            updateTotalScore();
+          }
+          const fb = document.getElementById(`${qKey}-feedback`);
+          if (fb) fb.style.display = 'none';
+        };
+        el.addEventListener('input', onEdit);
+        el.addEventListener('change', onEdit);
+      });
+    });
+
     // Validation Functions
-    function checkQ1() {
-      const fsoil = parseFloat(document.getElementById('q1-fsoil').value);
-      const ffert = parseFloat(document.getElementById('q1-ffert').value);
-      const fint = parseFloat(document.getElementById('q1-fint').value);
-      const pint = parseFloat(document.getElementById('q1-pint').value);
+    function checkQ1(silentIfEmpty = false) {
+      const fsoilRaw = document.getElementById('q1-fsoil').value;
+      const ffertRaw = document.getElementById('q1-ffert').value;
+      const fintRaw = document.getElementById('q1-fint').value;
+      const pintRaw = document.getElementById('q1-pint').value;
       const judge = document.getElementById('q1-judge').value;
+      const fsoil = parseFloat(fsoilRaw);
+      const ffert = parseFloat(ffertRaw);
+      const fint = parseFloat(fintRaw);
+      const pint = parseFloat(pintRaw);
       const fb = document.getElementById('q1-feedback');
 
       if (isNaN(fsoil) || isNaN(ffert) || isNaN(fint) || isNaN(pint) || !judge) {
-        showFeedback(fb, false, 'すべての項目を選択・入力してください。');
+        scores.q1 = 0;
+        const anyFilled = Boolean(fsoilRaw || ffertRaw || fintRaw || pintRaw || judge);
+        if (!silentIfEmpty || anyFilled) {
+          showFeedback(fb, false, 'すべての項目を選択・入力してください。');
+        }
+        updateTotalScore();
         return;
       }
 
@@ -746,15 +793,21 @@ cld(res2_k3_2)</code></div>
       updateTotalScore();
     }
 
-    function checkQ2() {
+    function checkQ2(silentIfEmpty = false) {
       const an400 = document.getElementById('q2-cld-an400').value;
       const bn300 = document.getElementById('q2-cld-bn300').value;
       const bn400 = document.getElementById('q2-cld-bn400').value;
-      const pval = parseFloat(document.getElementById('q2-p').value);
+      const pvalRaw = document.getElementById('q2-p').value;
+      const pval = parseFloat(pvalRaw);
       const fb = document.getElementById('q2-feedback');
 
       if (!an400 || !bn300 || !bn400 || isNaN(pval)) {
-        showFeedback(fb, false, 'すべての項目を選択・入力してください。');
+        scores.q2 = 0;
+        const anyFilled = Boolean(an400 || bn300 || bn400 || pvalRaw);
+        if (!silentIfEmpty || anyFilled) {
+          showFeedback(fb, false, 'すべての項目を選択・入力してください。');
+        }
+        updateTotalScore();
         return;
       }
 
@@ -773,15 +826,22 @@ cld(res2_k3_2)</code></div>
       updateTotalScore();
     }
 
-    function checkQ3() {
-      const pint = parseFloat(document.getElementById('q3-pint').value);
-      const pbb = parseFloat(document.getElementById('q3-pbb').value);
+    function checkQ3(silentIfEmpty = false) {
+      const pintRaw = document.getElementById('q3-pint').value;
+      const pbbRaw = document.getElementById('q3-pbb').value;
+      const pint = parseFloat(pintRaw);
+      const pbb = parseFloat(pbbRaw);
       const cld = document.getElementById('q3-cld').value;
       const judge = document.getElementById('q3-judge').value;
       const fb = document.getElementById('q3-feedback');
 
       if (isNaN(pint) || isNaN(pbb) || !cld || !judge) {
-        showFeedback(fb, false, 'すべての項目を入力・選択してください。');
+        scores.q3 = 0;
+        const anyFilled = Boolean(pintRaw || pbbRaw || cld || judge);
+        if (!silentIfEmpty || anyFilled) {
+          showFeedback(fb, false, 'すべての項目を入力・選択してください。');
+        }
+        updateTotalScore();
         return;
       }
 
@@ -800,15 +860,23 @@ cld(res2_k3_2)</code></div>
       updateTotalScore();
     }
 
-    function checkQ4() {
-      const fint = parseFloat(document.getElementById('q4-fint').value);
-      const pint = parseFloat(document.getElementById('q4-pint').value);
-      const vr = parseFloat(document.getElementById('q4-vr').value);
+    function checkQ4(silentIfEmpty = false) {
+      const fintRaw = document.getElementById('q4-fint').value;
+      const pintRaw = document.getElementById('q4-pint').value;
+      const vrRaw = document.getElementById('q4-vr').value;
+      const fint = parseFloat(fintRaw);
+      const pint = parseFloat(pintRaw);
+      const vr = parseFloat(vrRaw);
       const judge = document.getElementById('q4-judge').value;
       const fb = document.getElementById('q4-feedback');
 
       if (isNaN(fint) || isNaN(pint) || isNaN(vr) || !judge) {
-        showFeedback(fb, false, 'すべての項目を入力・選択してください。');
+        scores.q4 = 0;
+        const anyFilled = Boolean(fintRaw || pintRaw || vrRaw || judge);
+        if (!silentIfEmpty || anyFilled) {
+          showFeedback(fb, false, 'すべての項目を入力・選択してください。');
+        }
+        updateTotalScore();
         return;
       }
 
@@ -827,15 +895,23 @@ cld(res2_k3_2)</code></div>
       updateTotalScore();
     }
 
-    function checkQ5() {
-      const fval = parseFloat(document.getElementById('q5-f').value);
-      const vr = parseFloat(document.getElementById('q5-vr').value);
-      const pval = parseFloat(document.getElementById('q5-p').value);
+    function checkQ5(silentIfEmpty = false) {
+      const fvalRaw = document.getElementById('q5-f').value;
+      const vrRaw = document.getElementById('q5-vr').value;
+      const pvalRaw = document.getElementById('q5-p').value;
+      const fval = parseFloat(fvalRaw);
+      const vr = parseFloat(vrRaw);
+      const pval = parseFloat(pvalRaw);
       const cld = document.getElementById('q5-cld').value;
       const fb = document.getElementById('q5-feedback');
 
       if (isNaN(fval) || isNaN(vr) || isNaN(pval) || !cld) {
-        showFeedback(fb, false, 'すべての項目を入力・選択してください。');
+        scores.q5 = 0;
+        const anyFilled = Boolean(fvalRaw || vrRaw || pvalRaw || cld);
+        if (!silentIfEmpty || anyFilled) {
+          showFeedback(fb, false, 'すべての項目を入力・選択してください。');
+        }
+        updateTotalScore();
         return;
       }
 
@@ -846,10 +922,10 @@ cld(res2_k3_2)</code></div>
 
       if (fOk && vrOk && pOk && cldOk) {
         scores.q5 = 20;
-        showFeedback(fb, true, '🎉 正解です！(+20点) パネリストの個人差 (Panel) を分離したことで残差分散が 60.18 → 31.77 に半減し、AjiKoromo の F=6.659 (p=0.000884)、辛口普通の衣 vs 辛口クリスピー も p=0.00785 で有意（CLD: "ab" → "a"）になりました！');
+        showFeedback(fb, true, '🎉 正解です！(+20点) パネリストの個人差 (Panel) を分離したことで残差分散が 60.18 → 31.77 に半減し、AjiKoromo の F=6.659 (p=0.000884)、辛口普通の衣 vs 辛口クリスピー も p=0.00785 で有意（CLD: "ab" → 単独文字［Mac: "a" / Windows: "b"］、辛口クリスピーとは異なる文字）になりました！');
       } else {
         scores.q5 = 0;
-        showFeedback(fb, false, '❌ 誤りがあります。summary(aov(Score ~ AjiKoromo + Panel, data = kadai3_2)) では AjiKoromo F=6.659、Residuals Mean Sq=31.77、辛口普通の衣 - 辛口クリスピー の p=0.00785、辛口普通の衣のCLDは "a" になります。');
+        showFeedback(fb, false, '❌ 誤りがあります。summary(aov(Score ~ AjiKoromo + Panel, data = kadai3_2)) では AjiKoromo F=6.659、Residuals Mean Sq=31.77、辛口普通の衣 - 辛口クリスピー の p=0.00785、辛口普通の衣のCLDは単独文字（Macでは "a"、Windowsでは "b"）になり辛口クリスピーと異なる文字に分かれます。');
       }
       updateTotalScore();
     }
@@ -901,6 +977,13 @@ cld(res2_k3_2)</code></div>
         return;
       }
 
+      // Always re-validate current inputs before exporting so scores stay synchronized
+      checkQ1(true);
+      checkQ2(true);
+      checkQ3(true);
+      checkQ4(true);
+      checkQ5(true);
+
       const totalScore = scores.q1 + scores.q2 + scores.q3 + scores.q4 + scores.q5;
       const now = new Date().toLocaleString('ja-JP');
 
@@ -910,7 +993,7 @@ cld(res2_k3_2)</code></div>
         studentName: sname,
         submissionDate: now,
         score: totalScore,
-        scoresDetail: scores,
+        scoresDetail: { ...scores },
         q1: {
           fsoil: document.getElementById('q1-fsoil').value,
           ffert: document.getElementById('q1-ffert').value,
@@ -950,11 +1033,14 @@ cld(res2_k3_2)</code></div>
         overallText: document.getElementById('overall-text').value
       };
 
-      const metaJSON = JSON.stringify(reportData);
+      const safeMetaJSON = JSON.stringify(reportData)
+        .replace(/</g, '\\u003c')
+        .replace(/>/g, '\\u003e')
+        .replace(/&/g, '\\u0026');
 
       let hash = 0;
-      for (let i = 0; i < metaJSON.length; i++) {
-        hash = ((hash << 5) - hash) + metaJSON.charCodeAt(i);
+      for (let i = 0; i < safeMetaJSON.length; i++) {
+        hash = ((hash << 5) - hash) + safeMetaJSON.charCodeAt(i);
         hash |= 0;
       }
 
@@ -962,7 +1048,7 @@ cld(res2_k3_2)</code></div>
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <title>${sid}_${sname}_第10回課題レポート</title>
+  <title>${escapeHtml(sid)}_${escapeHtml(sname)}_第10回課題レポート</title>
   <style>
     body { font-family: -apple-system, sans-serif; line-height: 1.6; max-width: 800px; margin: 40px auto; padding: 20px; color: #1e293b; background: #fff; }
     h1 { color: #1e3a8a; border-bottom: 2px solid #1e3a8a; padding-bottom: 8px; font-size: 1.6rem; }
@@ -978,19 +1064,19 @@ cld(res2_k3_2)</code></div>
   </style>
   <!-- Embedded Grading Metadata for Automated Evaluation -->
   <script id="submission-metadata" type="application/json" data-checksum="${hash}">
-  ${metaJSON}
+  ${safeMetaJSON}
   <\/script>
   <script id="grading-data" type="application/json" data-checksum="${hash}">
-  ${metaJSON}
+  ${safeMetaJSON}
   <\/script>
 </head>
 <body>
   <h1>生物情報処理演習 第10回 課題レポート</h1>
   <div class="meta-box">
     <div>
-      <p><strong>学籍番号：</strong> ${sid}</p>
-      <p><strong>氏名：</strong> ${sname}</p>
-      <p style="font-size: 0.85rem; color: #64748b;">提出生成日時: ${now}</p>
+      <p><strong>学籍番号：</strong> ${escapeHtml(sid)}</p>
+      <p><strong>氏名：</strong> ${escapeHtml(sname)}</p>
+      <p style="font-size: 0.85rem; color: #64748b;">提出生成日時: ${escapeHtml(now)}</p>
     </div>
     <div style="text-align: right;">
       <p>客観テスト得点</p>
@@ -1001,56 +1087,56 @@ cld(res2_k3_2)</code></div>
   <h2>1. 課題1（土壌×肥料の作物収量 2元配置分散分析: 20点）</h2>
   <table>
     <tr><th>Soil F値</th><th>Fertilizer F値</th><th>交互作用 F値</th><th>交互作用 p値</th><th>判定</th><th>得点</th></tr>
-    <tr><td>${reportData.q1.fsoil || '-'}</td><td>${reportData.q1.ffert || '-'}</td><td>${reportData.q1.fint || '-'}</td><td>${reportData.q1.pint || '-'}</td><td>${reportData.q1.judge || '-'}</td><td>${scores.q1} / 20点</td></tr>
+    <tr><td>${escapeHtml(reportData.q1.fsoil) || '-'}</td><td>${escapeHtml(reportData.q1.ffert) || '-'}</td><td>${escapeHtml(reportData.q1.fint) || '-'}</td><td>${escapeHtml(reportData.q1.pint) || '-'}</td><td>${escapeHtml(reportData.q1.judge) || '-'}</td><td>${scores.q1} / 20点</td></tr>
   </table>
   <div class="item-box">
     <strong>主効果および交互作用の解釈:</strong>
-    <div class="text-box">${reportData.q1.text || '（未記入）'}</div>
+    <div class="text-box">${reportData.q1.text ? escapeHtml(reportData.q1.text) : '（未記入）'}</div>
   </div>
 
   <h2>2. 課題2（8試験区展開 SoilFert のTukey多重比較とCLD: 20点）</h2>
   <table>
     <tr><th>SoilAN400 CLD</th><th>SoilBN300 CLD</th><th>SoilBN400 CLD</th><th>BN400-BN300 p値</th><th>得点</th></tr>
-    <tr><td>${reportData.q2.an400 || '-'}</td><td>${reportData.q2.bn300 || '-'}</td><td>${reportData.q2.bn400 || '-'}</td><td>${reportData.q2.p || '-'}</td><td>${scores.q2} / 20点</td></tr>
+    <tr><td>${escapeHtml(reportData.q2.an400) || '-'}</td><td>${escapeHtml(reportData.q2.bn300) || '-'}</td><td>${escapeHtml(reportData.q2.bn400) || '-'}</td><td>${escapeHtml(reportData.q2.p) || '-'}</td><td>${scores.q2} / 20点</td></tr>
   </table>
   <div class="item-box">
     <strong>CLD付きグラフと最適栽培条件の考察:</strong>
-    <div class="text-box">${reportData.q2.text || '（未記入）'}</div>
+    <div class="text-box">${reportData.q2.text ? escapeHtml(reportData.q2.text) : '（未記入）'}</div>
   </div>
 
   <h2>3. 課題3（ミネラルウォーター評定：交互作用なしの2-way ANOVAと多重比較: 20点）</h2>
   <table>
     <tr><th>交互作用 p値</th><th>ボスビック-ビビッテル p値</th><th>銘柄CLD</th><th>統計的結論</th><th>得点</th></tr>
-    <tr><td>${reportData.q3.pint || '-'}</td><td>${reportData.q3.pbb || '-'}</td><td>${reportData.q3.cld || '-'}</td><td>${reportData.q3.judge || '-'}</td><td>${scores.q3} / 20点</td></tr>
+    <tr><td>${escapeHtml(reportData.q3.pint) || '-'}</td><td>${escapeHtml(reportData.q3.pbb) || '-'}</td><td>${escapeHtml(reportData.q3.cld) || '-'}</td><td>${escapeHtml(reportData.q3.judge) || '-'}</td><td>${scores.q3} / 20点</td></tr>
   </table>
   <div class="item-box">
     <strong>温度・銘柄の主効果と多重比較の解釈:</strong>
-    <div class="text-box">${reportData.q3.text || '（未記入）'}</div>
+    <div class="text-box">${reportData.q3.text ? escapeHtml(reportData.q3.text) : '（未記入）'}</div>
   </div>
 
   <h2>4. 発展課題4【Wow①：フライドチキン試食のクロスオーバー交互作用】(20点)</h2>
   <table>
     <tr><th>交互作用 Aji:Koromo F値</th><th>交互作用 p値</th><th>残差分散 VR (df=56)</th><th>判定</th><th>得点</th></tr>
-    <tr><td>${reportData.q4.fint || '-'}</td><td>${reportData.q4.pint || '-'}</td><td>${reportData.q4.vr || '-'}</td><td>${reportData.q4.judge || '-'}</td><td>${scores.q4} / 20点</td></tr>
+    <tr><td>${escapeHtml(reportData.q4.fint) || '-'}</td><td>${escapeHtml(reportData.q4.pint) || '-'}</td><td>${escapeHtml(reportData.q4.vr) || '-'}</td><td>${escapeHtml(reportData.q4.judge) || '-'}</td><td>${scores.q4} / 20点</td></tr>
   </table>
   <div class="item-box">
     <strong>クロスオーバー交互作用とメニュー選定の考察:</strong>
-    <div class="text-box">${reportData.q4.text || '（未記入）'}</div>
+    <div class="text-box">${reportData.q4.text ? escapeHtml(reportData.q4.text) : '（未記入）'}</div>
   </div>
 
   <h2>5. 発展課題5【Wow②：同一パネリスト15名の反復測定ANOVAによる個人差分離】(20点)</h2>
   <table>
     <tr><th>AjiKoromo F値</th><th>残差分散 VR (df=42)</th><th>辛口普通-辛口クリスピー p値</th><th>CLDの変化</th><th>得点</th></tr>
-    <tr><td>${reportData.q5.f || '-'}</td><td>${reportData.q5.vr || '-'}</td><td>${reportData.q5.p || '-'}</td><td>${reportData.q5.cld || '-'}</td><td>${scores.q5} / 20点</td></tr>
+    <tr><td>${escapeHtml(reportData.q5.f) || '-'}</td><td>${escapeHtml(reportData.q5.vr) || '-'}</td><td>${escapeHtml(reportData.q5.p) || '-'}</td><td>${escapeHtml(reportData.q5.cld) || '-'}</td><td>${scores.q5} / 20点</td></tr>
   </table>
   <div class="item-box">
     <strong>パネリスト個人差（Panel）の分離による誤差分散減少と検出力向上の考察:</strong>
-    <div class="text-box">${reportData.q5.text || '（未記入）'}</div>
+    <div class="text-box">${reportData.q5.text ? escapeHtml(reportData.q5.text) : '（未記入）'}</div>
   </div>
 
   <h2>6. 総合考察</h2>
   <div class="item-box">
-    <div class="text-box">${reportData.overallText || '（未記入）'}</div>
+    <div class="text-box">${reportData.overallText ? escapeHtml(reportData.overallText) : '（未記入）'}</div>
   </div>
 </body>
 </html>`;

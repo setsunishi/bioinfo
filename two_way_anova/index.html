@@ -652,7 +652,8 @@
         <div class="card card-accent">
           <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--primary); margin-bottom: 8px;">3. 繰り返しなし・反復測定は <code>+</code> を使う</h3>
           <p style="font-size: 0.88rem; color: #475569;">
-            ・1つの条件組み合わせにデータが1つしかない場合（練習3）や、同一被験者・パネリストが全条件を測定した反復測定（練習4・発展5）では、<strong><code>aov(Y ~ A + B)</code>（プラス記号）</strong>を使って第2要因（温度や個人差）の変動を分離します。
+            ・1つの条件組み合わせにデータが1つしかない場合（練習3）や、同一被験者・パネリストが全条件を測定した反復測定（練習4・発展5）では、<strong><code>aov(Y ~ A + B)</code>（プラス記号）</strong>を使って第2要因（温度や個人差）の変動を分離します。<br>
+            ・※ 1要因・欠測なしの反復測定では、<code>aov(Y ~ A + ID)</code> は <code>aov(Y ~ A + Error(ID/A))</code> と処理要因Aの $F$値・$p$値が完全に一致します。
           </p>
         </div>
       </div>

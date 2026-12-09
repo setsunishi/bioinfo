@@ -995,7 +995,7 @@ Residuals       16  22.80    1.43</code></div>
           <tbody>
             <tr style="background: #eff6ff;">
               <td><strong>① 繰り返しあり（対応なし）</strong><br>(Two-way ANOVA with replication)</td>
-              <td><strong>複数個（$r \ge 2$）</strong><br>（反復測定あり）</td>
+              <td><strong>複数個（$r \ge 2$）</strong><br>（複数反復あり）</td>
               <td>・要因Aの主効果<br>・要因Bの主効果<br>・<strong>交互作用 $A \times B$</strong></td>
               <td><strong><code>aov(Y ~ A * B)</code></strong><br>（アスタリスク <code>*</code>）</td>
               <td>・練習1 (<code>renshu1.csv</code>: 種×肥料)<br>・練習2 (<code>renshu2.tsv</code>: 薬×濃度)<br>・<strong>課題1・2, 課題3, 発展4</strong></td>
@@ -1010,7 +1010,7 @@ Residuals       16  22.80    1.43</code></div>
             <tr style="background: #f0fdfa;">
               <td><strong>③ 対応のある多群比較</strong><br>(反復測定：Repeated measures)</td>
               <td><strong>各個体×各条件に1個</strong><br>（同一被験者が全条件）</td>
-              <td>・処理要因Aの主効果<br>・個体差（<code>ID</code> / <code>Panel</code>）<br>（※個人差ノイズを分離！）</td>
+              <td>・処理要因Aの主効果<br>・個体差（<code>ID</code> / <code>Panel</code>）はノイズとして分離（※検定対象はAのみ）</td>
               <td><strong><code>aov(Y ~ A + ID)</code></strong><br>（プラス記号 <code>+</code>）</td>
               <td>・練習4 (<code>renshu4.tsv</code>: 血圧3時点)<br>・<strong>発展5 (<code>kadai3_2.tsv</code>: 同一15人の試食パネル)</strong></td>
             </tr>
@@ -1018,7 +1018,7 @@ Residuals       16  22.80    1.43</code></div>
         </table>
         <div class="takeaway">
           <span class="takeaway-icon">📌</span>
-          <span>Rのチルダ記法の基本ルール：<strong>交互作用まで検定したいときは <code>Y ~ A * B</code></strong>、繰り返しがない場合や個人差（ブロック要因）を分離したいときは <strong><code>Y ~ A + B</code></strong> を使います！</span>
+          <span><strong><code>*</code> と <code>+</code> の使い分け：</strong>交互作用まで検定する①は <code>Y ~ A * B</code>、繰り返しがない②や個人差を分離する③は <code>Y ~ A + B</code> を使います。<br>※ ③のような<strong>1要因・欠測なし</strong>の反復測定では、<code>aov(Y ~ A + ID)</code> と反復測定の標準表記 <code>aov(Y ~ A + Error(ID/A))</code> で処理要因Aの $F$値・$p$値は完全に一致します（2要因以上の反復測定や混合計画では <code>Error()</code> や混合モデルが必要）。</span>
         </div>
       </div>
     </div>
